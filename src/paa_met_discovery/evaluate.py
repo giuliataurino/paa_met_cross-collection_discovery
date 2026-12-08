@@ -24,24 +24,14 @@ from pathlib import Path
 import numpy as np
 
 from .config import FACET_WEIGHTS, GENERIC, MIN_CONF, PUBLISH
-from .match import SCORED, Context, confidence
+from .match import SCORED, Context, confidence, group_scores
 
 VARIANTS = {"meaning": ("meaning",), "+ names": ("meaning", "names"), "+ vocabulary, taxonomy": ("meaning", "names", "vocab", "taxonomy"),
             "all evidence": ("meaning", "names", "vocab", "taxonomy", "text", "image")}
 BINS = [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.01]
 
 
-def _group_scores(c: Context, ei: int) -> np.ndarray:
-    r = c.R[ei]
-    desc = c.G @ r
-    num = np.zeros_like(desc)
-    den = np.zeros_like(desc)
-    for f, w in FACET_WEIGHTS.items():
-        has = c.F[f].any(1)
-        num += np.where(has, w * (c.F[f] @ r), 0)
-        den += np.where(has, w, 0)
-    fac = np.where(den > 0, num / np.maximum(den, 1e-9), desc)
-    return 0.5 * desc + 0.5 * fac
+_group_scores = group_scores
 
 
 def automatic(c: Context, rows: list, per_kind: int = 400, top_groups: int = 150, seed: int = 13) -> dict:

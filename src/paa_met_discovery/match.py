@@ -134,6 +134,20 @@ def encoder():
     return lambda xs: m.encode(xs, batch_size=128, normalize_embeddings=True, show_progress_bar=False, convert_to_numpy=True).astype(np.float32)
 
 
+def group_scores(c: Context, ei: int) -> np.ndarray:
+    """meaning()'s blended cosine of record ei with every distinct object description, before scaling."""
+    r = c.R[ei]
+    desc = c.G @ r
+    num = np.zeros_like(desc)
+    den = np.zeros_like(desc)
+    for f, w in FACET_WEIGHTS.items():
+        has = c.F[f].any(1)
+        num += np.where(has, w * (c.F[f] @ r), 0)
+        den += np.where(has, w, 0)
+    fac = np.where(den > 0, num / np.maximum(den, 1e-9), desc)
+    return 0.5 * desc + 0.5 * fac
+
+
 def build_context(objs: list[dict], recs: list[dict], enc=None) -> Context:
     enc = enc or encoder()
     c = Context(objs, recs)
@@ -164,10 +178,15 @@ def build_context(objs: list[dict], recs: list[dict], enc=None) -> Context:
     c.rtax = [taxonomy.from_text(e["text"]) for e in recs]
     # how unusually close: the spread of each scored record's best cosine sets the 0..1 scale of the meaning part
     sc = [i for i, e in enumerate(recs) if e["source"] in SCORED]
+    # on the same blend of description and facet cosines that meaning() uses: 0 at the level of the top tenth of
+    # objects for a typical record (closer than most unrelated objects), 1 at the 99th percentile of best matches
     if sc:
-        best = np.concatenate([(c.R[sc[s:s + 1024]] @ c.G.T).max(1) for s in range(0, len(sc), 1024)])
-        c.lo, c.hi = float(np.percentile(best, 50)), float(np.percentile(best, 99))
-    print(f"meaning scale: cosine {c.lo:.3f} -> 0, {c.hi:.3f} -> 1", flush=True)
+        rng = np.random.default_rng(0)
+        pick = sc if len(sc) <= 600 else sorted(rng.choice(sc, 600, replace=False).tolist())
+        bl = np.stack([group_scores(c, ei) for ei in pick])
+        c.lo = float(np.median(np.percentile(bl, 90, axis=1)))
+        c.hi = float(np.percentile(bl.max(1), 99))
+    print(f"meaning scale: blended cosine {c.lo:.3f} -> 0, {c.hi:.3f} -> 1", flush=True)
     npz = WORK / "images.npz"
     if npz.exists():
         z = np.load(npz, allow_pickle=False)
