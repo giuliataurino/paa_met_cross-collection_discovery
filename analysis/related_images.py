@@ -31,7 +31,7 @@ ROOT = HERE.parent
 SRC = HERE / "out" / "related"
 CACHE = HERE / "out" / "imgcache" / "fingerprints.npz"
 SNAP = ROOT / "docs" / "data" / "dept13"
-UA = {"User-Agent": "met-harvester-diagnostics (https://github.com/giuliataurino/met-harvester-diagnostics-department13)"}
+UA = {"User-Agent": "met-harvester-diagnostics (https://github.com/giuliataurino/paa_met_semantic_mapping)"}
 
 
 def met_images() -> dict[int, str]:

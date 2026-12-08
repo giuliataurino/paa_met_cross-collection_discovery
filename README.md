@@ -1,6 +1,6 @@
 # Met Greek and Roman Art (dept. 13): related records
 
-Branches from [met-harvester-diagnostics-department13](https://github.com/giuliataurino/met-harvester-diagnostics-department13)
+Branches from [paa_met_semantic_mapping](https://github.com/giuliataurino/paa_met_semantic_mapping)
 (overview, diagnostics, field survey, semantic analysis, vector space) and adds the matching: the records that
 document the department's objects in **Perseus** (Art & Archaeology catalogue, Scaife texts), **The Met on
 CONTENTdm**, **The Met on the Internet Archive**, **the Met's journals on JSTOR**, and **the Met's own links**.
@@ -95,8 +95,8 @@ them locally.
 The reference diagnostics server reads the harvester's cache on disk and has none of the browser's limits.
 
 ```bash
-git clone https://github.com/giuliataurino/met-harvester-diagnostics-department13.git
-cd met-harvester-diagnostics-department13
+git clone https://github.com/giuliataurino/paa_met_semantic_mapping.git
+cd paa_met_semantic_mapping
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r diagnostics/requirements.txt
 python diagnostics/server.py --cache data/met/objects      # open http://localhost:8765

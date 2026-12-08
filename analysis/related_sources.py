@@ -27,7 +27,7 @@ import requests
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out" / "related"
-UA = {"User-Agent": "met-harvester-diagnostics (https://github.com/giuliataurino/met-harvester-diagnostics-department13)"}
+UA = {"User-Agent": "met-harvester-diagnostics (https://github.com/giuliataurino/paa_met_semantic_mapping)"}
 
 # words that bring up Greek, Roman, Etruscan and Cypriot material without flooding the results
 TERMS = ["greek", "roman", "etruscan", "cypriot", "cyprus", "cesnola", "hellenistic", "attic", "athenian",

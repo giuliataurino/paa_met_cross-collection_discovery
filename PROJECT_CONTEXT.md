@@ -1,7 +1,7 @@
 # Met Greek and Roman Art (dept. 13): related records — context summary
 
 ## Objective
-Branching from [met-harvester-diagnostics-department13](https://github.com/giuliataurino/met-harvester-diagnostics-department13)
+Branching from [paa_met_semantic_mapping](https://github.com/giuliataurino/paa_met_semantic_mapping)
 (diagnostics, field survey, semantic analysis, vector space), this repository links the department's objects to the
 records that document them, outside the Met's API: Perseus (Art & Archaeology catalogue, Scaife texts), The Met on
 CONTENTdm, The Met on the Internet Archive, the Met's journals on JSTOR, and the Met's own Wikidata and concept links.
