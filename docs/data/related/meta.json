@@ -17,8 +17,8 @@
  },
  "with_full_text": 0,
  "with_picture": 32,
- "links": 30030,
- "objects_with_candidates": 9342,
+ "links": 30231,
+ "objects_with_candidates": 9379,
  "objects_with_exact": 67,
  "exact": {
   "object ID": 0,
@@ -28,11 +28,11 @@
   "editorial citation": 4,
   "identifier through Wikidata": 6
  },
- "scored": 3964,
+ "scored": 4165,
  "by_type": {
   "factual": {
-   "records": 7470,
-   "links": 7471,
+   "records": 7474,
+   "links": 7672,
    "exact": 7471
   },
   "editorial": {
@@ -63,13 +63,14 @@
  },
  "counterfactual": {
   "exact_by_identifier": 62,
-  "exact_also_found_without_identifier": 1,
-  "scored": 3964,
-  "scored_robust": 2645,
+  "exact_also_found_without_identifier": 45,
+  "scored": 4165,
+  "scored_robust": 2711,
   "scored_hinging_on": {
-   "names": 854,
-   "taxonomy": 459,
-   "meaning": 6
+   "meaning": 107,
+   "names": 871,
+   "vocab": 30,
+   "taxonomy": 480
   }
  },
  "editorial": {
@@ -78,18 +79,18 @@
   "cva_scope_candidates": 459,
   "vases_with_taxonomy": 21333
  },
- "perseus_aa_records": 61,
+ "perseus_aa_records": 65,
  "perseus_aa_fields": {
-  "collection_history": 52,
-  "condition_description": 47,
-  "sources_used": 56,
-  "other_bibliography": 38,
-  "subject_description": 44,
-  "findspot": 37,
-  "context": 25,
+  "collection_history": 55,
+  "condition_description": 50,
+  "sources_used": 60,
+  "other_bibliography": 42,
+  "subject_description": 48,
+  "findspot": 41,
+  "inscription": 10,
+  "context": 27,
   "sculptor": 5,
-  "inscription": 9,
-  "comparanda": 12,
+  "comparanda": 14,
   "documentary_references": 1,
   "beazley_number": 9,
   "painter": 10
