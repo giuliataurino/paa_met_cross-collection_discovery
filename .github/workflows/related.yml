@@ -55,14 +55,27 @@ jobs:
             git clone -q --depth 1 --filter=blob:none --sparse https://github.com/PerseusDL/$R ext/$R
             (cd ext/$R && git sparse-checkout set --no-cone '*eng*.xml' '__cts__.xml')
           done
+      - name: 2a. Quick pass (Perseus, the Met's links, Beazley and CVA), published at once
+        run: |
+          python -m paa_met_discovery harvest --only paa scaife --paa ext/paa --texts ext/canonical-greekLit ext/canonical-latinLit
+          python -m paa_met_discovery match --evaluate
+      - name: Publish the quick pass
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/related
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "Related records: $(jq .links docs/data/related/meta.json) candidate links"
+          git pull --rebase -X theirs origin main
+          git push
       - name: Restore the full-text cache
         uses: actions/cache/restore@v4
         with:
           path: out/ocr
           key: discovery-ocr-${{ github.run_id }}
           restore-keys: discovery-ocr-
-      - name: 2. Harvest (Perseus, CONTENTdm, Internet Archive with full text, JSTOR via Crossref)
-        run: python -m paa_met_discovery harvest --paa ext/paa --texts ext/canonical-greekLit ext/canonical-latinLit --limit "${{ inputs.limit || '0' }}"
+      - name: 2b. Harvest CONTENTdm, Internet Archive (with full text) and JSTOR (via Crossref)
+        run: python -m paa_met_discovery harvest --only cdm ia jstor --limit "${{ inputs.limit || '0' }}"
       - name: Save the full-text cache
         if: always()
         uses: actions/cache/save@v4
@@ -92,12 +105,12 @@ jobs:
           if [ "${{ inputs.sample || '200' }}" != "0" ]; then ARGS="$ARGS --sample ${{ inputs.sample || '200' }}"; fi
           if [ -f review/judged.csv ]; then ARGS="$ARGS --judged review/judged.csv"; fi
           python -m paa_met_discovery match $ARGS
-      - name: Commit if the candidates changed
+      - name: Publish the full run
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/data/related
           if git diff --cached --quiet; then echo "No changes."; exit 0; fi
           git commit -m "Related records: $(jq .links docs/data/related/meta.json) candidate links"
-          git pull --rebase origin main
+          git pull --rebase -X theirs origin main
           git push

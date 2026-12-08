@@ -240,7 +240,7 @@ async function load(){
  if(!M){$('list').innerHTML='<div class="rempty">No matches published yet: they appear after the <b>Related records</b> GitHub Action has run.</div>';return}
  $('list').innerHTML='<div class="rempty">Loading…</div>';
  D=await gz('data/related/related.json.gz');
- if(D.links.length&&(D.links[0].length!==10||Array.isArray(D.links[0][4]))||!D.types){$('list').innerHTML='<div class="rempty">The published matches come from an older build; the next run of the Related records Action rebuilds them.</div>';return}
+ if(D.links.length&&(D.links[0].length!==10||Array.isArray(D.links[0][4]))||!D.types){$('list').innerHTML='<div class="rempty">The matches are being rebuilt in the new format. They appear here when the <b>Related records</b> Action publishes its quick pass (Perseus, the Met\'s links, Beazley and CVA), about fifteen minutes after it starts; CONTENTdm, the Internet Archive and JSTOR follow when the full run ends. <a href="https://github.com/giuliataurino/paa_met_cross-collection_discovery/actions/workflows/related.yml">See the runs</a>.</div>';return}
  TYPES=D.types;EXACT=Object.fromEntries(Object.entries(D.exact_kinds).map(([k,v])=>[k,'Exact: '+v]));PL=D.parts||{};Object.keys(TYPES).forEach(t=>ton.add(t));
  D.byObj=new Map();D.byExt=new Map();
  D.links.forEach(l=>{(D.byObj.get(l[0])||D.byObj.set(l[0],[]).get(l[0])).push(l);(D.byExt.get(l[1])||D.byExt.set(l[1],[]).get(l[1])).push(l)});
