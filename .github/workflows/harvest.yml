@@ -11,9 +11,6 @@ on:
         default: "0"
   schedule:
     - cron: "17 7 3 * *"
-  push:
-    branches: [main]
-    paths: [".github/workflows/harvest.yml"]
 permissions:
   contents: write
 concurrency:

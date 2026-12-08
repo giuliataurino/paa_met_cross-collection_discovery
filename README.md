@@ -1,13 +1,25 @@
-# Met harvester diagnostics: department 13
+# Met Greek and Roman Art (dept. 13): related records
 
-Tools for checking the paa_graph_kb Met harvester against what the Met Collection API returns for Greek and Roman Art
-(department 13), surveying which fields document the department, studying what its metadata says, and proposing a
-vector space to embed it. Runs on its own: no dependency on `paa_graph_kb`, whose layout it follows
-(`PROJECT_CONTEXT.md`, `CLAUDE.md`, `Makefile`, `pyproject.toml` for PDM, notes in [`docs/notes/`](docs/notes/INDEX.md)).
+Branches from [met-harvester-diagnostics-department13](https://github.com/giuliataurino/met-harvester-diagnostics-department13)
+(overview, diagnostics, field survey, semantic analysis, vector space) and adds the matching: the records that
+document the department's objects in **Perseus** (Art & Archaeology catalogue, Scaife texts), **The Met on
+CONTENTdm**, **The Met on the Internet Archive**, **the Met's journals on JSTOR**, and **the Met's own links**.
 
-**Companion repository:** [met-dept13-related-records](https://github.com/giuliataurino/met-dept13-related-records)
-branches from this one and adds the matching: exact matches by object ID and accession number and confidence-scored
-candidates in Perseus (Scaife), The Met on CONTENTdm, the Internet Archive and JSTOR, by information type.
+- **Exact matches first**, by object ID and accession number (in metadata and in OCR full text), then the Met's own
+  Wikidata and concept links.
+- **Every other candidate gets a confidence** from metadata (0.5), full text (0.2) and image (0.3) evidence; literary
+  passages are scored by the figures both name and their closeness in meaning.
+- **Organised by information type**: factual, art historical, literary, conceptual, academic.
+- **[Beyond the API](docs/beyond.html)**: ten candidate metadata categories (provenance, exhibition history,
+  references, findspot, inscriptions, attribution history, iconography, condition, joins, identifiers) and a section
+  on **counterfactual reasoning**, with a counterfactual check stored for every match.
+
+Pages: [related records](docs/related.html) · [beyond the API](docs/beyond.html). Notes: [`docs/notes/`](docs/notes/INDEX.md).
+Context: [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md). The matching runs in the **Related records** Action
+([`related.yml`](.github/workflows/related.yml)): `analysis/related_sources.py`, `related_perseus.py`,
+`related_images.py`, `related_match.py`.
+
+The rest of this README describes the pages inherited from the parent repository.
 
 ## The site
 

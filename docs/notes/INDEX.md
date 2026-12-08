@@ -2,8 +2,11 @@
 
 | Note | What it covers |
 |---|---|
-| [FIELD_SURVEY.md](FIELD_SURVEY.md) | Coverage of the API fields, documentation topology, candidate fields for semantic mapping |
-| [VECTOR_SPACE.md](VECTOR_SPACE.md) | The proposed vector space, how it is tested, and next steps |
-| [SESSION_2026-12-08.md](SESSION_2026-12-08.md) | The split into this repository and `met-dept13-related-records` |
+| [RELATED_RECORDS.md](RELATED_RECORDS.md) | Sources, exact matches, confidence, information types |
+| [METADATA_CATEGORIES.md](METADATA_CATEGORIES.md) | Candidate metadata categories beyond the API |
+| [COUNTERFACTUALS.md](COUNTERFACTUALS.md) | Counterfactual reasoning for matches and records |
+| [FIELD_SURVEY.md](FIELD_SURVEY.md) | Coverage of the API fields and candidate fields (from the parent repository) |
+| [VECTOR_SPACE.md](VECTOR_SPACE.md) | The proposed vector space (from the parent repository) |
+| [SESSION_2026-12-08.md](SESSION_2026-12-08.md) | The split into the two repositories |
 
-Pages: [fields](../fields.html) · [vector space](../vector-space.html) · [semantic analysis](../semantic-analysis.html) · [diagnostics](../diagnostics.html)
+Pages: [related records](../related.html) · [beyond the API](../beyond.html) · [fields](../fields.html) · [vector space](../vector-space.html)

@@ -1,41 +1,40 @@
-# Met Greek and Roman Art (dept. 13): diagnostics, fields, semantic mapping, vector space — context summary
+# Met Greek and Roman Art (dept. 13): related records — context summary
 
 ## Objective
-Understand what the Metropolitan Museum's Collection API says about the Greek and Roman Art department (33,629
-objects), how the `paa_graph_kb` Met harvester maps it into the staging graph (`https://aa.perseus.org/staging#`),
-which descriptive fields can carry meaning into semantic mapping, and how the department should be embedded.
-This repository is the survey and design half; the matching half lives in the companion repository
-[`met-dept13-related-records`](https://github.com/giuliataurino/met-dept13-related-records), which branches from it.
+Branching from [met-harvester-diagnostics-department13](https://github.com/giuliataurino/met-harvester-diagnostics-department13)
+(diagnostics, field survey, semantic analysis, vector space), this repository links the department's objects to the
+records that document them, outside the Met's API: Perseus (Art & Archaeology catalogue, Scaife texts), The Met on
+CONTENTdm, The Met on the Internet Archive, the Met's journals on JSTOR, and the Met's own Wikidata and concept links.
+The field survey and the vector space of the parent repository decide which descriptive fields and which
+similarities the matching uses.
 
 ---
 
-## Phase 1 — Harvest and diagnostics
-- `met_harvester/` mirrors `paa_graph_kb`'s harvester: Pydantic record model (`models.py`), API client
-  (`client.py`), staging mapping to `stg:` triples (`staging.py`), AAT lookups (`aat.py`).
-- `diagnostics/` is the local web UI (`server.py`) and its browser build (`build_static.py` → `docs/diagnostics.html`).
-- The **Harvest Met records** Action harvests the department monthly with `analysis/fetch_api.py` and publishes it
-  with the site (`analysis/publish_snapshot.py` → `docs/data/dept13/`), because the Met refuses browser requests.
+## Phase 1 — Exact matches (identifiers)
+- Object ID: Internet Archive copies of the Met's own records (`mma_<title>_<objectID>`).
+- Accession number: in the metadata of Perseus A&A, CONTENTdm and Internet Archive records, and in the OCR full text
+  of digitized catalogues and Bulletins (with the passage).
+- The Met's own links: Wikidata item of the object; Getty AAT and Wikidata concepts of its subject tags.
 
-## Phase 2 — Field survey and documentation topology
-- `analysis/field_survey.py` → `docs/data/fields/survey.json` → `docs/fields.html`.
-- Every API field gets a facet, a kind and a role for semantic mapping: core, supporting, structured, exact,
-  link, image, sparse or excluded. Topology: fields filled together, documentation depth and profiles, by
-  classification and by accession decade. Findings: `docs/notes/FIELD_SURVEY.md`.
+## Phase 2 — Scored candidates (confidence)
+- Metadata 0.5 (meaning with all-MiniLM-L6-v2, plus shared rare names), full text 0.2 (best OCR passage), image 0.3
+  (perceptual hash for the same photograph, CLIP likeness); weighted mean of the parts a pair has.
+- Literary passages (Scaife): figures named in both (normalised spellings, weighted by rarity in the texts) and the
+  passage's closeness in meaning to the object's description.
 
-## Phase 3 — Semantic analysis and mapping
-- `analysis/analyze.py`, `survey.py`, `site_data.py`, `build_site.py` → the front page (`index.html`) and
-  `docs/semantic-analysis.html`: object types, materials, culture, dates, makers, subjects, and how the staging
-  mapping links them to Getty AAT.
-- `docs/semantic-map.js`: the datamapplot-style map of any description field (MiniLM in the browser).
+## Phase 3 — Information types
+factual (records of the object itself), art historical (publications, catalogues, archives), literary (ancient
+texts), conceptual (AAT and Wikidata concepts), academic (journal articles). `info_type()` in
+`analysis/related_match.py` assigns them from the source and collection.
 
-## Phase 4 — Vector space
-- `analysis/vector_space.py` (run by the **Vector space** Action) → `docs/data/vectors/` → `docs/vector-space.html`.
-- Proposal: a faceted space (what, subject, material, culture, period, maker, time); tests that hide a field and
-  ask the space to recover it; ablation of each facet; a UMAP map of the department. Design: `docs/notes/VECTOR_SPACE.md`.
+## Phase 4 — Beyond the API and counterfactuals
+- `docs/beyond.html`: ten candidate metadata categories (provenance, exhibition history, references, findspot,
+  inscriptions, attribution history, iconography, condition, joins, identifiers) with sources and CIDOC-CRM modelling.
+- Counterfactual checks stored with every match: whether an exact match would also be found without its identifier,
+  and which evidence each scored candidate hinges on. Notes: `docs/notes/`.
 
----
-
-## Conventions
-- Static site in `docs/` (GitHub Pages), one shared design (tokens and site bar repeated in each page).
-- Generated data in `docs/data/`; scripts write it, Actions commit it. Nothing in the browser calls the Met.
-- Deterministic outputs (sorted, gzip `mtime=0`, seeded UMAP) so unchanged data gives unchanged files.
+## Files
+`analysis/related_sources.py` (CONTENTdm via OAI-PMH, Internet Archive, Crossref for JSTOR, OCR text),
+`analysis/related_perseus.py` (Perseus A&A, Scaife), `analysis/related_images.py` (image fingerprints),
+`analysis/related_match.py` (matching, types, counterfactuals) → `docs/data/related/` → `docs/related.html`;
+run by the **Related records** Action (`.github/workflows/related.yml`).
