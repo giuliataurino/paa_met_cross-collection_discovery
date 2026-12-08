@@ -4,8 +4,8 @@ Automatic, with no one's time: the exact matches are a gold standard for the res
 records whose object is known by an identifier (object ID or accession number), the identifier is hidden and the
 record is matched against every object by the scored evidence alone; where does the true object rank? Reported per
 kind of exact match, per source, and for growing sets of evidence (meaning; + names; + vocabulary and taxonomy;
-+ full text and image), so each kind of evidence shows what it adds. Calibration: among scored candidates for
-records with a known object, how often a candidate of a given confidence is the right object.
++ full text and image), so each kind of evidence shows what it adds. Calibration: in the same identifier-hidden
+test, of the candidates the matcher would keep at a given confidence, how many are the right object.
 
 Manual, with a curator: --sample N writes a review sheet (a stratified sample of candidates by information type,
 source and confidence); --judged FILE reads it back with a judgement column (yes / no / unsure) and reports
@@ -51,6 +51,7 @@ def automatic(c: Context, rows: list, per_kind: int = 400, top_groups: int = 150
         rng.shuffle(lst)
         sample += [(k, ei, oid) for ei, oid in lst[:per_kind]]
     res = defaultdict(lambda: defaultdict(list))
+    cal = defaultdict(lambda: [0, 0])
     for kind, ei, oid in sample:
         s = _group_scores(c, ei)
         top = np.argsort(-s)[:top_groups]
@@ -69,19 +70,17 @@ def automatic(c: Context, rows: list, per_kind: int = 400, top_groups: int = 150
                 rank = max(rank, top_groups)  # not retrieved by the first stage
             for key in (f"kind {kind}", f"source {c.recs[ei]['source']}", "all"):
                 res[key][name].append(rank)
+            if name == "all evidence":  # calibration: every candidate the matcher would keep, right object or not
+                for oi, v in sc.items():
+                    if v >= BINS[0]:
+                        b = next(i for i in range(len(BINS) - 1) if BINS[i] <= v < BINS[i + 1])
+                        cal[b][0] += 1
+                        cal[b][1] += oi == true
     summary = {}
     for key, by in res.items():
         summary[key] = {name: {"n": len(rk), "recall@1": round(float(np.mean([r <= 1 for r in rk])), 3),
                                "recall@10": round(float(np.mean([r <= 10 for r in rk])), 3),
                                "mrr": round(float(np.mean([1 / r for r in rk])), 3)} for name, rk in by.items()}
-    # calibration: scored candidates for records with a known object
-    cal = defaultdict(lambda: [0, 0])
-    for r in rows:
-        if not r[3] and r[1] in gold:
-            b = next(i for i in range(len(BINS) - 1) if BINS[i] <= r[2] < BINS[i + 1]) if r[2] >= BINS[0] else None
-            if b is not None:
-                cal[b][0] += 1
-                cal[b][1] += r[0] in gold[r[1]]
     calibration = [{"from": BINS[b], "to": min(1.0, BINS[b + 1]), "candidates": n, "correct": k, "precision": round(k / n, 3) if n else None}
                    for b, (n, k) in sorted(cal.items())]
     return {"sample": len(sample), "by": summary, "calibration": calibration, "variants": list(VARIANTS),
