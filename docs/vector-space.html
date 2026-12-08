@@ -142,7 +142,7 @@ nav.secnav a.l:hover{color:var(--ink)!important}nav.secnav a.totop{margin-left:a
 
 @media(max-width:900px){.rgrid{grid-template-columns:1fr}.rdetail{position:static;max-height:none}}
 .rmain{gap:28px!important}
-.rtgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.rtgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
 .rtcard{display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit}
 .rtcard:hover{border-color:var(--clay)}.rtcard b{font:400 21px var(--serif);color:var(--head);text-transform:capitalize}.rtcard span{font-size:13.5px}
 .rtag{display:inline-block;font-size:11.5px;padding:1px 7px;margin-right:4px;border:1px solid var(--line);color:var(--ink);text-transform:capitalize;white-space:nowrap}
@@ -156,6 +156,10 @@ nav.secnav a.l:hover{color:var(--ink)!important}nav.secnav a.totop{margin-left:a
 .bcat{border:1px solid var(--line);background:var(--panel);padding:16px 18px;display:flex;flex-direction:column;gap:8px}.bcat h3{font:400 21px var(--serif)!important;color:var(--head)!important}.bcat p{font-size:14.5px;max-width:none}
 .bcat dl{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:13.5px;margin:0}.bcat dt{color:var(--mute)}.bcat dd{margin:0}
 .bul{display:flex;flex-direction:column;gap:8px;padding-left:18px;font-size:14.5px}.fcard p{font-size:14.5px;max-width:none}.bq{margin-top:14px}
+
+.rtax{display:grid;grid-template-columns:96px 1fr;gap:2px 12px;font-size:13px;margin:2px 0 4px}.rtax dt{color:var(--mute)}.rtax dd{margin:0;text-transform:none}
+.rev.ed{background:none;border:1px solid #d98f6a;color:var(--ink)}
+.rtable{overflow-x:auto;border:1px solid var(--line);background:var(--panel)}.rtable table{border-collapse:collapse;width:100%;font-size:13.5px}.rtable th,.rtable td{padding:7px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.rtable th{font-weight:600;color:var(--ink)}.rtable th .note{font-weight:400;font-size:11.5px}.rtable tr.tot td{font-weight:600}
 </style>
 </head>
 <body id="top">
@@ -191,7 +195,7 @@ nav.secnav a.l:hover{color:var(--ink)!important}nav.secnav a.totop{margin-left:a
  </section>
  <section id="next"><p class="kicker">Part 5</p><h2>Next steps</h2>
   <div class="fcols">
-   <p><b>Images.</b> Add a CLIP facet from the department's 19,400 images. The related-records matching already fingerprints them; joining the image space at object level lets "looks alike" and "described alike" be weighed together.</p>
+   <p><b>Images.</b> Add a CLIP facet from the department's 19,400 images. The cross-collection discovery repository (paa_met_cross-collection_discovery) already fingerprints them; joining the image space at object level lets "looks alike" and "described alike" be weighed together.</p>
    <p><b>Vocabulary.</b> Replace free-text culture, medium and object name with their Getty AAT concepts where the staging graph links them, and embed the concept with its broader terms, so that "kylix" sits near "drinking vessels" even when no other kylix is near.</p>
    <p><b>Domain model.</b> Fine-tune the text encoder on pairs the department already confirms (same maker, joined fragments, same lot), and compare it with the general models tested here.</p>
   </div>

@@ -2,6 +2,9 @@
 
 | Note | What it covers |
 |---|---|
+| [PIPELINE.md](PIPELINE.md) | The discovery pipeline: stages, evidence, weights, row format |
+| [EDITORIAL_REFERENCES.md](EDITORIAL_REFERENCES.md) | Beazley taxonomy and lists, BAPD, CVA fascicules of the Met |
+| [EVALUATION.md](EVALUATION.md) | Automatic, calibration and manual evaluation |
 | [RELATED_RECORDS.md](RELATED_RECORDS.md) | Sources, exact matches, confidence, information types |
 | [METADATA_CATEGORIES.md](METADATA_CATEGORIES.md) | Candidate metadata categories beyond the API |
 | [COUNTERFACTUALS.md](COUNTERFACTUALS.md) | Counterfactual reasoning for matches and records |

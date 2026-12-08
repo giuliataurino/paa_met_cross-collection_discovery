@@ -12,6 +12,8 @@ dependencies = ["requests>=2.31", "pydantic>=2", "rdflib>=7"]
 analysis = ["pandas>=2", "numpy>=1.24", "scikit-learn>=1.3", "networkx>=3"]
 # the vector space (analysis/vector_space.py); install a CPU build of torch first to keep it small
 embeddings = ["numpy>=1.24", "sentence-transformers>=3", "umap-learn>=0.5"]
+# the cross-collection discovery pipeline (python -m paa_met_discovery); CPU torch first
+discovery = ["numpy>=1.24", "sentence-transformers>=3", "pillow>=10", "imagehash>=4.3"]
 
 [dependency-groups]
 dev = ["pytest>=7"]
@@ -20,4 +22,5 @@ dev = ["pytest>=7"]
 distribution = false
 
 [tool.pytest.ini_options]
-testpaths = ["diagnostics"]
+testpaths = ["diagnostics", "tests"]
+pythonpath = ["src"]

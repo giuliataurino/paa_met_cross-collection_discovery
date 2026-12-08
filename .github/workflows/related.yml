@@ -1,8 +1,8 @@
-# Finds records related to department 13's objects in Perseus (Art & Archaeology catalogue, Scaife texts), The Met's
-# CONTENTdm digital collections, the
-# Internet Archive and the Met's journals on JSTOR (metadata via Crossref), compares pictures where both sides have
-# them, and publishes the candidates for docs/related.html.
-# Runs monthly, by hand (Actions -> Related records -> Run workflow), and when its scripts change.
+# The cross-collection discovery pipeline (src/paa_met_discovery): finds records related to department 13's objects in
+# Perseus (Art & Archaeology catalogue, Scaife texts), The Met on CONTENTdm, The Met on the Internet Archive, the Met's
+# journals on JSTOR (metadata via Crossref) and the Met's own links, with Beazley and CVA as editorial references;
+# exact matches by identifier first, then scored candidates; optional evaluation. Publishes docs/data/related/.
+# Runs monthly, by hand (Actions -> Related records -> Run workflow), after a harvest, and when the pipeline changes.
 name: Related records
 on:
   workflow_dispatch:
@@ -10,6 +10,12 @@ on:
       limit:
         description: "Stop each source after about this many records (0 = all)"
         default: "0"
+      evaluate:
+        description: "Evaluate the matcher against the identifiers (true/false)"
+        default: "true"
+      sample:
+        description: "Write a review sheet of this many candidates for a curator (0 = none)"
+        default: "200"
   workflow_run:  # after a harvest, when the Met images are in the snapshot
     workflows: ["Harvest Met records"]
     types: [completed]
@@ -17,12 +23,14 @@ on:
     - cron: "41 9 6 * *"
   push:
     branches: [main]
-    paths: [".github/workflows/related.yml", "analysis/related_sources.py", "analysis/related_perseus.py", "analysis/related_match.py", "analysis/related_images.py"]
+    paths: [".github/workflows/related.yml", "src/paa_met_discovery/**"]
 permissions:
   contents: write
 concurrency:  # runs queue rather than cancel each other, so a long run is never thrown away
   group: related
   cancel-in-progress: false
+env:
+  PYTHONPATH: src
 jobs:
   related:
     runs-on: ubuntu-latest
@@ -36,6 +44,8 @@ jobs:
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install sentence-transformers numpy requests pillow imagehash
+      - name: 1. Objects (identifiers, facets, AAT concepts, Beazley taxonomy)
+        run: python -m paa_met_discovery objects
       - name: Fetch Perseus (Art & Archaeology catalogue; Greek and Latin texts in English translation)
         run: |
           mkdir -p ext
@@ -45,40 +55,43 @@ jobs:
             git clone -q --depth 1 --filter=blob:none --sparse https://github.com/PerseusDL/$R ext/$R
             (cd ext/$R && git sparse-checkout set --no-cone '*eng*.xml' '__cts__.xml')
           done
-      - name: Perseus records (catalogue matches and passages naming the department's figures)
-        run: python analysis/related_perseus.py --paa ext/paa --texts ext/canonical-greekLit ext/canonical-latinLit
       - name: Restore the full-text cache
         uses: actions/cache/restore@v4
         with:
-          path: analysis/out/related/ocr
-          key: related-ocr-${{ github.run_id }}
-          restore-keys: related-ocr-
-      - name: Harvest CONTENTdm, Internet Archive and JSTOR (Crossref) records, with full text where open
-        run: python analysis/related_sources.py --limit "${{ inputs.limit || '0' }}"
+          path: out/ocr
+          key: discovery-ocr-${{ github.run_id }}
+          restore-keys: discovery-ocr-
+      - name: 2. Harvest (Perseus, CONTENTdm, Internet Archive with full text, JSTOR via Crossref)
+        run: python -m paa_met_discovery harvest --paa ext/paa --texts ext/canonical-greekLit ext/canonical-latinLit --limit "${{ inputs.limit || '0' }}"
       - name: Save the full-text cache
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: analysis/out/related/ocr
-          key: related-ocr-${{ github.run_id }}
+          path: out/ocr
+          key: discovery-ocr-${{ github.run_id }}
       - name: Restore the image fingerprint cache
         uses: actions/cache/restore@v4
         with:
-          path: analysis/out/imgcache
-          key: related-images-${{ github.run_id }}
-          restore-keys: related-images-
-      - name: Fingerprint the images on both sides (first run is long; later runs fetch only new images)
+          path: out/imgcache
+          key: discovery-images-${{ github.run_id }}
+          restore-keys: discovery-images-
+      - name: 3. Image fingerprints (first run is long; later runs fetch only new images)
         continue-on-error: true
         timeout-minutes: 125
-        run: python analysis/related_images.py
+        run: python -m paa_met_discovery images
       - name: Save the image fingerprint cache
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: analysis/out/imgcache
-          key: related-images-${{ github.run_id }}
-      - name: Match them to the department's objects
-        run: python analysis/related_match.py
+          path: out/imgcache
+          key: discovery-images-${{ github.run_id }}
+      - name: 4–5. Match (exact first, then scored), evaluate, publish
+        run: |
+          ARGS=""
+          if [ "${{ inputs.evaluate || 'true' }}" = "true" ]; then ARGS="$ARGS --evaluate"; fi
+          if [ "${{ inputs.sample || '200' }}" != "0" ]; then ARGS="$ARGS --sample ${{ inputs.sample || '200' }}"; fi
+          if [ -f review/judged.csv ]; then ARGS="$ARGS --judged review/judged.csv"; fi
+          python -m paa_met_discovery match $ARGS
       - name: Commit if the candidates changed
         run: |
           git config user.name "github-actions[bot]"

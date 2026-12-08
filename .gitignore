@@ -15,3 +15,7 @@ analysis/out/
 .vscode/
 .idea/
 .DS_Store
+
+# pipeline working files and Perseus checkouts
+/out/
+/ext/

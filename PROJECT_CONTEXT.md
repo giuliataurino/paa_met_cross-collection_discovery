@@ -24,8 +24,8 @@ similarities the matching uses.
 
 ## Phase 3 — Information types
 factual (records of the object itself), art historical (publications, catalogues, archives), literary (ancient
-texts), conceptual (AAT and Wikidata concepts), academic (journal articles). `info_type()` in
-`analysis/related_match.py` assigns them from the source and collection.
+texts), conceptual (AAT and Wikidata concepts), academic (journal articles). Each source assigns them from its collection;
+editorial (Beazley, CVA) was added in phase 5.
 
 ## Phase 4 — Beyond the API and counterfactuals
 - `docs/beyond.html`: ten candidate metadata categories (provenance, exhibition history, references, findspot,
@@ -33,8 +33,16 @@ texts), conceptual (AAT and Wikidata concepts), academic (journal articles). `in
 - Counterfactual checks stored with every match: whether an exact match would also be found without its identifier,
   and which evidence each scored candidate hinges on. Notes: `docs/notes/`.
 
+## Phase 5 — One pipeline, editorial references, evaluation (2026-12-08)
+- `src/paa_met_discovery/`: stages objects → harvest → images → match → evaluate (`python -m paa_met_discovery`),
+  replacing `analysis/related_*.py`. Notes: `docs/notes/PIPELINE.md`.
+- Evidence: identifiers (6 exact kinds), names, AAT concepts, Beazley taxonomy, the faceted vector space
+  (bge-small-en-v1.5), full text, image.
+- Editorial type: Beazley lists, BAPD (via Wikidata), CVA Met fascicules 1–5 (citations exact; scope candidates).
+  Notes: `docs/notes/EDITORIAL_REFERENCES.md`.
+- Evaluation: identifier-hidden ranking, calibration, review sheet. Notes: `docs/notes/EVALUATION.md`.
+
 ## Files
-`analysis/related_sources.py` (CONTENTdm via OAI-PMH, Internet Archive, Crossref for JSTOR, OCR text),
-`analysis/related_perseus.py` (Perseus A&A, Scaife), `analysis/related_images.py` (image fingerprints),
-`analysis/related_match.py` (matching, types, counterfactuals) → `docs/data/related/` → `docs/related.html`;
-run by the **Related records** Action (`.github/workflows/related.yml`).
+`src/paa_met_discovery/` (config, objects, vocab, taxonomy, identifiers, sources/, images, match, evaluate, publish,
+cli) → `docs/data/related/` → `docs/related.html`; run by the **Related records** Action
+(`.github/workflows/related.yml`). Tests: `tests/test_discovery.py`.

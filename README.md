@@ -5,19 +5,36 @@ Branches from [paa_met_semantic_mapping](https://github.com/giuliataurino/paa_me
 document the department's objects in **Perseus** (Art & Archaeology catalogue, Scaife texts), **The Met on
 CONTENTdm**, **The Met on the Internet Archive**, **the Met's journals on JSTOR**, and **the Met's own links**.
 
-- **Exact matches first**, by object ID and accession number (in metadata and in OCR full text), then the Met's own
-  Wikidata and concept links.
-- **Every other candidate gets a confidence** from metadata (0.5), full text (0.2) and image (0.3) evidence; literary
-  passages are scored by the figures both name and their closeness in meaning.
-- **Organised by information type**: factual, art historical, literary, conceptual, academic.
-- **[Beyond the API](docs/beyond.html)**: ten candidate metadata categories (provenance, exhibition history,
-  references, findspot, inscriptions, attribution history, iconography, condition, joins, identifiers) and a section
-  on **counterfactual reasoning**, with a counterfactual check stored for every match.
+A single pipeline, [`src/paa_met_discovery`](src/paa_met_discovery), leverages **unique identifiers**, **metadata**,
+**standard vocabularies** (Getty AAT) and a **vector-space embedding** to point at candidates:
 
-Pages: [related records](docs/related.html) · [beyond the API](docs/beyond.html). Notes: [`docs/notes/`](docs/notes/INDEX.md).
-Context: [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md). The matching runs in the **Related records** Action
-([`related.yml`](.github/workflows/related.yml)): `analysis/related_sources.py`, `related_perseus.py`,
-`related_images.py`, `related_match.py`.
+- **Exact matches first** (confidence 1): object ID, accession number (in metadata and in OCR full text), the Met's
+  own Wikidata and concept links, editorial citations, BAPD numbers through Wikidata, each with its evidence and
+  counterfactual check.
+- **Every other candidate gets a confidence** from meaning in the faceted vector space (0.30), shared names (0.10),
+  AAT concepts (0.10), Beazley taxonomy (0.10), full text (0.15) and image (0.25); literary passages by the figures
+  both name and their closeness in meaning.
+- **Editorial references for the vases**: Beazley's taxonomy (fabric, technique, shape, painter, attribution) and
+  lists (ABV, ARV², Paralipomena, Addenda², BAPD), and the Met's five *Corpus Vasorum Antiquorum* fascicules.
+- **Organised by information type**: factual, editorial, art historical, literary, conceptual, academic.
+- **Evaluation**: the identifiers as a hidden gold standard (recall@1/@10, MRR, what each kind of evidence adds),
+  calibration of the confidence, and a review sheet for a curator.
+- **[Beyond the API](docs/beyond.html)**: candidate metadata categories and counterfactual reasoning.
+
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -e ".[discovery]"
+git clone --depth 1 https://github.com/perseus-aa/perseus-aa.github.io ext/paa     # and PerseusDL canonical-*Lit
+export PYTHONPATH=src
+python -m paa_met_discovery objects
+python -m paa_met_discovery harvest --paa ext/paa --texts ext/canonical-greekLit ext/canonical-latinLit
+python -m paa_met_discovery images
+python -m paa_met_discovery match --evaluate --sample 200
+```
+
+Pages: [related records](docs/related.html) · [beyond the API](docs/beyond.html). Notes: [pipeline](docs/notes/PIPELINE.md),
+[editorial references](docs/notes/EDITORIAL_REFERENCES.md), [evaluation](docs/notes/EVALUATION.md), [all](docs/notes/INDEX.md).
+Context: [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md). It runs in the **Related records** Action
+([`related.yml`](.github/workflows/related.yml)).
 
 The rest of this README describes the pages inherited from the parent repository.
 
@@ -210,5 +227,5 @@ python analysis/build_site.py    # writes index.html from analysis/site_template
 
 ```bash
 pip install -r diagnostics/requirements-dev.txt
-pytest diagnostics
+pytest diagnostics tests
 ```

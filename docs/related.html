@@ -142,7 +142,7 @@ nav.secnav a.l:hover{color:var(--ink)!important}nav.secnav a.totop{margin-left:a
 
 @media(max-width:900px){.rgrid{grid-template-columns:1fr}.rdetail{position:static;max-height:none}}
 .rmain{gap:28px!important}
-.rtgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.rtgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
 .rtcard{display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit}
 .rtcard:hover{border-color:var(--clay)}.rtcard b{font:400 21px var(--serif);color:var(--head);text-transform:capitalize}.rtcard span{font-size:13.5px}
 .rtag{display:inline-block;font-size:11.5px;padding:1px 7px;margin-right:4px;border:1px solid var(--line);color:var(--ink);text-transform:capitalize;white-space:nowrap}
@@ -156,21 +156,25 @@ nav.secnav a.l:hover{color:var(--ink)!important}nav.secnav a.totop{margin-left:a
 .bcat{border:1px solid var(--line);background:var(--panel);padding:16px 18px;display:flex;flex-direction:column;gap:8px}.bcat h3{font:400 21px var(--serif)!important;color:var(--head)!important}.bcat p{font-size:14.5px;max-width:none}
 .bcat dl{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:13.5px;margin:0}.bcat dt{color:var(--mute)}.bcat dd{margin:0}
 .bul{display:flex;flex-direction:column;gap:8px;padding-left:18px;font-size:14.5px}.fcard p{font-size:14.5px;max-width:none}.bq{margin-top:14px}
+
+.rtax{display:grid;grid-template-columns:96px 1fr;gap:2px 12px;font-size:13px;margin:2px 0 4px}.rtax dt{color:var(--mute)}.rtax dd{margin:0;text-transform:none}
+.rev.ed{background:none;border:1px solid #d98f6a;color:var(--ink)}
+.rtable{overflow-x:auto;border:1px solid var(--line);background:var(--panel)}.rtable table{border-collapse:collapse;width:100%;font-size:13.5px}.rtable th,.rtable td{padding:7px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.rtable th{font-weight:600;color:var(--ink)}.rtable th .note{font-weight:400;font-size:11.5px}.rtable tr.tot td{font-weight:600}
 </style>
 </head>
 <body id="top">
 <header class="sitebar"><div class="sb-in"><a class="sb-brand" href="../index.html">Met Greek &amp; Roman Art <span>· dept. 13</span></a><nav aria-label="Site"><a href="../index.html">Overview</a><a href="fields.html">Fields</a><a href="semantic-analysis.html">Semantic analysis</a><a href="vector-space.html">Vector space</a><a href="related.html" aria-current="page">Related records</a><a href="beyond.html">Beyond the API</a><a href="diagnostics.html">Diagnostics</a><a href="live.html">Live audit</a><a href="index.html">All tools</a></nav></div></header>
 <header class="band"><div class="wrap">
  <h1>Related records, by kind of information</h1>
- <p class="lede">Records that document the department's objects, found in Perseus (the Art &amp; Archaeology catalogue and the Scaife texts), The Met on CONTENTdm, The Met on the Internet Archive, the Met's journals on JSTOR, and the Met's own links. Exact matches (object ID or accession number) come first; every other candidate carries a confidence and says which evidence it rests on.</p>
+ <p class="lede">Records that document the department's objects, found in Perseus (the Art &amp; Archaeology catalogue and the Scaife texts), The Met on CONTENTdm, The Met on the Internet Archive, the Met's journals on JSTOR, and the Met's own links. The pipeline leverages unique identifiers first, then metadata, standard vocabularies (Getty AAT), the Beazley vase taxonomy and a vector-space embedding. Exact matches (object ID or accession number) come first; every other candidate carries a confidence, the evidence it rests on and a counterfactual check. Beazley's lists and the <i>Corpus Vasorum Antiquorum</i> are the editorial references for the vases.</p>
  <div class="rfigs" id="figs"></div>
 </div></header>
-<nav class="top secnav" aria-label="On this page"><div class="in"><a class="l" href="#browse">Browse</a><a class="l" href="#types">Information types</a><a class="l" href="#how">How matches are made</a><a class="l" href="beyond.html">Metadata categories and counterfactuals →</a><a class="l totop" href="#top">↑ Top</a></div></nav>
+<nav class="top secnav" aria-label="On this page"><div class="in"><a class="l" href="#browse">Browse</a><a class="l" href="#types">Information types</a><a class="l" href="#how">How matches are made</a><a class="l" href="#editorial">Editorial references</a><a class="l" href="#evaluation">Evaluation</a><a class="l" href="beyond.html">Metadata categories and counterfactuals →</a><a class="l totop" href="#top">↑ Top</a></div></nav>
 <main class="rmain">
  <section id="types" class="rtypes"></section>
  <section id="browse" class="rbrowse">
   <div class="rbar">
-   <input id="q" type="search" placeholder="Search objects or records: title, accession number, painter, figure, site…" aria-label="Search">
+   <input id="q" type="search" placeholder="Search objects or records: title, accession number, painter, ABV/ARV² number, figure, site…" aria-label="Search">
    <div class="rseg" role="group" aria-label="View"><button type="button" data-v="obj" aria-pressed="true">By Met object</button><button type="button" data-v="ext" aria-pressed="false">By related record</button></div>
   </div>
   <div class="rbar rfil">
@@ -178,7 +182,7 @@ nav.secnav a.l:hover{color:var(--ink)!important}nav.secnav a.totop{margin-left:a
   </div>
   <div class="rbar rfil">
    <span class="rlab">Sources</span><span id="srcs"></span>
-   <label class="rlab">Minimum confidence <input id="min" type="range" min="0.45" max="1" step="0.01" value="0.55"> <b id="minv">0.55</b></label>
+   <label class="rlab">Minimum confidence <input id="min" type="range" min="0.4" max="1" step="0.01" value="0.5"> <b id="minv">0.50</b></label>
    <label class="rlab"><input id="acconly" type="checkbox"> Exact matches only</label>
   </div>
   <div class="rgrid">
@@ -187,33 +191,48 @@ nav.secnav a.l:hover{color:var(--ink)!important}nav.secnav a.totop{margin-left:a
   </div>
  </section>
  <section class="rhow" id="how"><h2>How matches are made</h2>
-  <h3 class="rk">1. Exact matches, listed first</h3>
+  <p class="note">One pipeline, in stages (<code>python -m paa_met_discovery objects | harvest | images | match | evaluate</code>): the objects with their identifiers, facets, AAT concepts and vase taxonomy; the records from each source; image fingerprints; matching; evaluation.</p>
+  <h3 class="rk">1. Exact matches, listed first (confidence 1)</h3>
   <div class="rcols">
    <p><b>Object ID.</b> The record is a copy of the object's own Met record: the Internet Archive's Met gallery items end their identifiers with the Met object ID.</p>
-   <p><b>Accession number.</b> The record quotes the object's accession number: in its metadata (Perseus Art &amp; Archaeology records, CONTENTdm and Internet Archive descriptions) or in the OCR full text of a catalogue or Bulletin, shown with the passage.</p>
+   <p><b>Accession number</b>, in the record's metadata (Perseus Art &amp; Archaeology, CONTENTdm, Internet Archive descriptions) or in the OCR full text of a catalogue or Bulletin, shown with the passage.</p>
    <p><b>The Met's own link.</b> The Met's record links the object to a Wikidata item, or tags it with a Getty AAT or Wikidata concept.</p>
+   <p><b>Editorial citation.</b> A record that already names the object cites it in Beazley (ABV, ARV², Paralipomena, Addenda²), by BAPD number or by CVA plate; the citation is the locator.</p>
+   <p><b>Identifier through Wikidata.</b> The object's Wikidata item carries a Beazley Archive (BAPD) number.</p>
   </div>
   <h3 class="rk">2. Everything else: a confidence from the evidence the pair has</h3>
-  <div class="rcols">
-   <p><b>Metadata</b> (weight 0.5): closeness in meaning of the two descriptions (MiniLM) and the rare names they share. For a literary passage: the figures both name, weighted by how rare each is in the texts.</p>
-   <p><b>Full text</b> (weight 0.2): the best OCR passage for the object. For a literary passage: how close the passage is in meaning to the object's description.</p>
-   <p><b>Image</b> (weight 0.3): when both have a picture, 1 for the same photograph (perceptual hash), otherwise CLIP likeness.</p>
-  </div>
+  <div class="rcols" id="weights"></div>
   <p class="note">Confidence is the weighted mean of the parts that can be measured; a record without full text or picture is scored on what it has. Each candidate also carries a counterfactual check: which part, removed, would drop it below the threshold, and, for an exact match, whether the other evidence alone would have found it. <a href="beyond.html#counterfactual">More on counterfactuals</a>.</p>
   <p class="note" id="method"></p>
  </section>
+ <section class="rhow" id="editorial"><h2>Editorial references: Beazley and the <i>Corpus Vasorum Antiquorum</i></h2>
+  <div class="rcols">
+   <p><b>Taxonomy.</b> Every vase gets Beazley's facets from its Met record: fabric (Attic, Corinthian, Laconian…), technique (black-figure, red-figure, white-ground, black-glaze, Six's technique), shape in the Beazley Archive's names (AMPHORA, NECK; KRATER, CALYX; CUP…), painter or group, and the attribution qualifier (attributed to, manner of, near, related to). The same facets are read from catalogue entries and articles, and the <i>taxonomy</i> part of the confidence counts what agrees and what conflicts.</p>
+   <p><b>Beazley's lists.</b> Citations of ABV, ARV², Paralipomena, Addenda² and BAPD vase numbers are recognised in every record. A citation in a record already tied to an object is an exact editorial reference, linked to the Beazley Archive. The Archive's own records are not copied (it limits automated access); they are reached by link and through Wikidata.</p>
+   <p><b>CVA, The Metropolitan Museum.</b> Five fascicules publish the Met's vases (Arretine relief ware; Attic black-figured kylikes, amphorae and neck-amphorae; Geometric and Protoattic). A citation of a plate is exact; a vase whose fabric and shape fit a fascicule's scope, and that was accessioned before the fascicule was published, is a low-confidence candidate to check, since the Met's records do not state the technique.</p>
+  </div>
+  <div id="edfigs" class="rfigs"></div>
+ </section>
+ <section class="rhow" id="evaluation"><h2>Evaluation</h2>
+  <p class="note">Run with the <b>Related records</b> Action (Run workflow → evaluation sample size) or locally with <code>python -m paa_met_discovery evaluate --sample 200</code>; a judged sheet is scored with <code>--judged review_sample.csv</code>.</p>
+  <div class="rcols">
+   <p><b>Automatic, against the identifiers.</b> For records whose object is known by an object ID or accession number, the identifier is hidden and the record is matched against every object on the evidence alone. Where does the true object rank? Recall at 1 and at 10, and mean reciprocal rank, for growing sets of evidence, so each kind of evidence shows what it adds.</p>
+   <p><b>Calibration.</b> Among scored candidates for records whose object is known, how often a candidate of a given confidence is the right object.</p>
+   <p><b>Manual, with a curator.</b> A stratified sample of candidates (by information type, source and confidence) to judge yes / no / unsure; the judged sheet gives precision by type, source and confidence.</p>
+  </div>
+  <div id="evalbody"><p class="note">No evaluation published yet.</p></div>
+ </section>
 </main>
-<footer class="rfoot"><p>Sources: <a href="https://perseus-aa.github.io/">Perseus Art &amp; Archaeology</a>, <a href="https://scaife.perseus.org/">Perseus Scaife</a> (English translations from PerseusDL canonical-greekLit and canonical-latinLit), <a href="https://libmma.contentdm.oclc.org/">Thomas J. Watson Library Digital Collections</a> (CONTENTdm, through OAI-PMH), the <a href="https://archive.org/">Internet Archive</a>, the Met's journals on <a href="https://www.jstor.org/">JSTOR</a> (through <a href="https://www.crossref.org/">Crossref</a>), and the Met's own Wikidata, AAT and Wikidata links. Built by the <b>Related records</b> GitHub Action.</p></footer>
+<footer class="rfoot"><p>Sources: <a href="https://perseus-aa.github.io/">Perseus Art &amp; Archaeology</a>, <a href="https://scaife.perseus.org/">Perseus Scaife</a> (English translations from PerseusDL canonical-greekLit and canonical-latinLit), <a href="https://libmma.contentdm.oclc.org/">Thomas J. Watson Library Digital Collections</a> (CONTENTdm, through OAI-PMH), the <a href="https://archive.org/">Internet Archive</a>, the Met's journals on <a href="https://www.jstor.org/">JSTOR</a> (through <a href="https://www.crossref.org/">Crossref</a>), and the Met's own Wikidata, AAT and Wikidata links. Beazley Archive (<a href="https://www.carc.ox.ac.uk/carc/pottery">CARC, Oxford</a>) and the <a href="https://www.cvaonline.org/"><i>Corpus Vasorum Antiquorum</i></a> are cited and linked, not copied. Built by the <b>Related records</b> GitHub Action.</p></footer>
 <script>
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString('en-US');
-const SRC={paa:{name:'Perseus Art & Archaeology',short:'Perseus A&A',col:'#e3bd90'},scaife:{name:'Perseus Scaife texts',short:'Scaife',col:'#c9a0dc'},cdm:{name:'The Met on CONTENTdm',short:'CONTENTdm',col:'var(--clay)'},ia:{name:'Internet Archive',short:'Internet Archive',col:'var(--ochre)'},jstor:{name:'JSTOR (Met journals)',short:'JSTOR',col:'#b89580'},met:{name:'The Met\'s own links',short:'Met links',col:'#8fb3e8'}};
-const TYPES={'factual':'Records of the object itself: catalogue entries, the Met\'s own records and photographs, identifiers','art historical':'Publications, catalogues and archives that discuss it','literary':'Ancient texts that tell of what it shows','conceptual':'Concepts it is tagged with (Getty AAT, Wikidata)','academic':'Journal articles'};
-const EXACT={1:'Exact: object ID',2:'Exact: accession number',3:'Exact: accession in full text',4:'Exact: the Met\'s own link'};
+const SRC={editorial:{name:'Editorial references (Beazley, CVA)',short:'Beazley / CVA',col:'#d98f6a'},paa:{name:'Perseus Art & Archaeology',short:'Perseus A&A',col:'#e3bd90'},scaife:{name:'Perseus Scaife texts',short:'Scaife',col:'#c9a0dc'},cdm:{name:'The Met on CONTENTdm',short:'CONTENTdm',col:'var(--clay)'},ia:{name:'Internet Archive',short:'Internet Archive',col:'var(--ochre)'},jstor:{name:'JSTOR (Met journals)',short:'JSTOR',col:'#b89580'},met:{name:'The Met\'s own links',short:'Met links',col:'#8fb3e8'}};
+let TYPES={},EXACT={},PL={};
 const XF={collection_history:'Provenance',findspot:'Findspot',context:'Context',inscription:'Inscription',inscriptions:'Inscriptions',beazley_number:'Beazley number',painter:'Painter',sculptor:'Sculptor',condition_description:'Condition',sources_used:'Sources',other_bibliography:'Bibliography',subject_description:'Subject',commentary:'Commentary',comparanda:'Comparanda',exploration:'Exploration',documentary_references:'Documents'};
-// link row: [objectID, external, confidence, exact, metadata, fullText, image, photoHash, names, passage, counterfactual]
-let D=null,M=null,view='obj',page=0,sel=null;const on=new Set(Object.keys(SRC)),ton=new Set(Object.keys(TYPES));
+// link row: [objectID, external, confidence, exact kind (0 = scored), parts {meaning, names, vocab, taxonomy, text, image}, photoHash, names, passage, counterfactual, locator]
+let D=null,M=null,view='obj',page=0,sel=null;const on=new Set(Object.keys(SRC)),ton=new Set();
 async function gz(url){const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);const b=new Uint8Array(await r.arrayBuffer());
  if(b[0]!==0x1f||b[1]!==0x8b)return JSON.parse(new TextDecoder().decode(b));return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
 async function load(){
@@ -221,31 +240,40 @@ async function load(){
  if(!M){$('list').innerHTML='<div class="rempty">No matches published yet: they appear after the <b>Related records</b> GitHub Action has run.</div>';return}
  $('list').innerHTML='<div class="rempty">Loading…</div>';
  D=await gz('data/related/related.json.gz');
- if(D.links.length&&D.links[0].length<11){$('list').innerHTML='<div class="rempty">The published matches come from an older build; the next run of the Related records Action rebuilds them.</div>';return}
+ if(D.links.length&&(D.links[0].length!==10||Array.isArray(D.links[0][4]))||!D.types){$('list').innerHTML='<div class="rempty">The published matches come from an older build; the next run of the Related records Action rebuilds them.</div>';return}
+ TYPES=D.types;EXACT=Object.fromEntries(Object.entries(D.exact_kinds).map(([k,v])=>[k,'Exact: '+v]));PL=D.parts||{};Object.keys(TYPES).forEach(t=>ton.add(t));
  D.byObj=new Map();D.byExt=new Map();
  D.links.forEach(l=>{(D.byObj.get(l[0])||D.byObj.set(l[0],[]).get(l[0])).push(l);(D.byExt.get(l[1])||D.byExt.set(l[1],[]).get(l[1])).push(l)});
  const bt=M.by_type||{};
  $('figs').innerHTML=[[fmt(M.objects_with_candidates),'objects with at least one related record'],[fmt(M.objects_with_exact),'with an exact match'],...Object.keys(TYPES).map(t=>[fmt((bt[t]||{}).links||0),`${t} links`])].map(([b,t])=>`<div><b>${b}</b><span>${esc(t)}</span></div>`).join('');
- $('types').innerHTML=`<h2>Five kinds of information</h2><div class="rtgrid">${Object.entries(TYPES).map(([t,d])=>{const x=bt[t]||{};return `<button type="button" class="rtcard" data-t="${t}"><b>${t}</b><span>${esc(d)}</span><span class="note">${fmt(x.records||0)} records · ${fmt(x.links||0)} links${x.exact?` · ${fmt(x.exact)} exact`:''}</span></button>`}).join('')}</div>`;
+ $('types').innerHTML=`<h2>${['','One','Two','Three','Four','Five','Six','Seven'][Object.keys(TYPES).length]||Object.keys(TYPES).length} kinds of information</h2><div class="rtgrid">${Object.entries(TYPES).map(([t,d])=>{const x=bt[t]||{};return `<button type="button" class="rtcard" data-t="${t}"><b>${t}</b><span>${esc(d)}</span><span class="note">${fmt(x.records||0)} records · ${fmt(x.links||0)} links${x.exact?` · ${fmt(x.exact)} exact`:''}</span></button>`}).join('')}</div>`;
  $('method').textContent=`Built ${M.built} with ${M.model.split('/').pop()}; ${fmt(M.with_full_text||0)} records read in full text, ${fmt(M.with_picture||0)} with a picture. Scored candidates below confidence ${M.thresholds.min_confidence} are not kept.`;
+ const W=D.weights||{},WD={meaning:'closeness in meaning of the two descriptions in the faceted vector space (half the whole description, half the facets: what, subject, material, culture, period, maker)',names:'rare names both records give (figures, painters, places), weighted by rarity',vocab:'Getty AAT concepts of the object that the record names',taxonomy:'Beazley facets (fabric, technique, shape, painter) that agree, less those that conflict',text:'the best OCR passage of a catalogue or Bulletin for the object',image:'1 for the same photograph (perceptual hash), otherwise CLIP likeness'};
+ $('weights').innerHTML=Object.entries(W).map(([k,w])=>`<p><b>${esc(PL[k]||k)}</b> (weight ${w}): ${WD[k]||''}.</p>`).join('')+`<p><b>Literary passages</b> (Scaife): ${Object.entries(D.literary_weights||{}).map(([k,w])=>`${esc(PL[k]||k)} ${w}`).join(', ')}: the figures both name, weighted by how rare each is in the texts, and the passage's closeness in meaning to the description.</p>`;
+ const ed=M.editorial||{};$('edfigs').innerHTML=[[ed.vases_with_taxonomy,'vases with a Beazley taxonomy'],[ed.citations,'editorial citations'],[ed.bapd_via_wikidata,'BAPD numbers through Wikidata'],[ed.cva_scope_candidates,'CVA scope candidates']].map(([b,t])=>`<div><b>${fmt(b||0)}</b><span>${t}</span></div>`).join('');
+ loadEval();
  $('srcs').innerHTML=Object.entries(SRC).filter(([k])=>(M.harvested||{})[k]).map(([k,s])=>`<button type="button" class="rchip" data-s="${k}" aria-pressed="true"><i style="background:${s.col}"></i>${s.short}</button>`).join('');
  $('typechips').innerHTML=Object.keys(TYPES).map(t=>`<button type="button" class="rchip" data-t="${t}" aria-pressed="true">${t}</button>`).join('');
  render();
 }
 const T=l=>D.external[l[1]].type;
+const TXN={fabric:'Fabric',technique:'Technique',shape:'Shape',painter:'Painter',qualifier:'Attribution',fragment:'State'};
+const tax=t=>t&&Object.keys(t).length?`<dl class="rtax">${Object.entries(t).map(([k,v])=>`<dt>${TXN[k]||k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:'';
 const keep=l=>on.has(D.external[l[1]].source)&&ton.has(T(l))&&(l[3]?true:!$('acconly').checked&&l[2]>=+$('min').value);
 function rows(){const q=$('q').value.trim().toLowerCase(),out=[],src=view==='obj'?D.byObj:D.byExt;
  for(const [id,ls] of src){const k=ls.filter(keep);if(!k.length)continue;
-  if(q){const hay=view==='obj'?[...(D.objects[id]||[]).slice(0,3),...k.map(l=>D.external[l[1]].title)]:[D.external[id].title,D.external[id].text,...k.map(l=>(D.objects[l[0]]||[]).slice(0,2).join(' '))];if(!hay.join(' ').toLowerCase().includes(q))continue}
+  if(q){const hay=view==='obj'?[...(D.objects[id]||[]).slice(0,3),JSON.stringify((D.objects[id]||[])[4]||''),...k.map(l=>D.external[l[1]].title+' '+(l[9]||''))]:[D.external[id].title,D.external[id].text,...k.map(l=>(D.objects[l[0]]||[]).slice(0,2).join(' '))];if(!hay.join(' ').toLowerCase().includes(q))continue}
   const ex=k.filter(l=>l[3]&&l[3]!==4).length,types=new Set(k.map(T)).size;out.push({id,ls:k,ex,types,best:Math.max(...k.map(l=>l[3]?0:l[2]),0)})}
  return out.sort((a,b)=>(b.ex>0)-(a.ex>0)||b.types-a.types||b.best-a.best)}
 const pct=v=>v==null?'<span class="rna">—</span>':`<span class="rscore"><i style="width:${Math.round(v*100)}%"></i></span><span class="mono">${v.toFixed(2)}</span>`;
 const badge=l=>l[3]?`<span class="rev acc">${EXACT[l[3]]}</span>`:`<span class="rconf">confidence <b class="mono">${l[2].toFixed(2)}</b></span>`;
-const cf=l=>l[3]?(l[3]===4?'':l[10]==='found'?'<span class="rev cfok" title="The other evidence alone would also have proposed this match">also found without the identifier</span>':'<span class="rev cfid" title="Only the identifier links them; the descriptions and pictures alone would not">identifier only</span>'):(l[10]&&l[10].length?`<span class="rev cfhinge" title="Without this evidence the confidence would fall below the threshold">hinges on ${l[10].map(p=>({meta:'metadata',ocr:'full text',image:'image'})[p]).join(' + ')}</span>`:'<span class="rev cfok" title="No single part of the evidence is decisive">robust</span>');
-function parts(l,e){const lit=e.source==='scaife';if(e.source==='met')return '';
- return `<div class="rparts">${l[3]?'<span class="rlbl">Supporting evidence</span>':''}<span class="rp">${lit?'Figures named':'Metadata'} ${pct(l[4])}</span><span class="rp">${lit?'Meaning':'Full text'} ${pct(l[5])}</span>${lit?'':`<span class="rp">Image ${pct(l[6])}</span>`}${l[7]!=null&&l[7]<=8?'<span class="rev acc">same photograph</span>':''}${cf(l)}</div>`+(l[8]&&l[8].length?`<div class="rwhy">${l[8].slice(0,5).map(w=>`<span class="rev nm">${esc(w)}</span>`).join('')}</div>`:'')}
+const cf=l=>l[3]?(l[3]===4?'':l[8]==='found'?'<span class="rev cfok" title="The other evidence alone would also have proposed this match">also found without the identifier</span>':'<span class="rev cfid" title="Only the identifier links them; the descriptions and pictures alone would not">identifier only</span>'):(Array.isArray(l[8])&&l[8].length?`<span class="rev cfhinge" title="Without this evidence the confidence would fall below the threshold">hinges on ${l[8].map(p=>PL[p]||p).join(' + ')}</span>`:'<span class="rev cfok" title="No single part of the evidence is decisive">robust</span>');
+const WK={ABV:'ABV',ARV2:'ARV²',Paralipomena:'Para',Addenda2:'Add²',BAPD:'BAPD'};
+const loc=(x,e)=>/^in the scope/.test(x)?x:(e.work||'').startsWith('CVA')?'CVA '+x:((WK[e.work]||e.work||'')+' '+x).trim();
+function parts(l,e){if(e.source==='met')return '';const p=l[4]||{},ks=Object.keys(p);
+ return `<div class="rparts">${l[3]&&ks.length?'<span class="rlbl">Supporting evidence</span>':''}${ks.map(k=>`<span class="rp">${esc(PL[k]||k)} ${pct(p[k])}</span>`).join('')}${l[5]!=null&&l[5]<=8?'<span class="rev acc">same photograph</span>':''}${cf(l)}</div>`+(l[6]&&l[6].length?`<div class="rwhy">${l[6].slice(0,5).map(w=>`<span class="rev nm">${esc(w)}</span>`).join('')}</div>`:'')+(l[9]?`<div class="rwhy"><span class="rev ed">${esc(loc(l[9],e))}</span></div>`:'')}
 const extra=e=>e.extra?`<details class="rx"><summary>What this record adds (${Object.keys(e.extra).length} fields the Met API lacks)</summary><dl>${Object.entries(e.extra).map(([k,v])=>`<dt>${XF[k]||k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>`:'';
-const passage=(l,e,o)=>l[9]&&e.source!=='met'?`<blockquote class="rpass">${esc(l[9])}</blockquote>${e.source==='ia'&&l[3]===3&&o?`<a class="rsmall" href="${esc(e.url)}?q=${encodeURIComponent('"'+o[0]+'"')}" target="_blank" rel="noopener">Find it in the book ↗</a>`:''}`:'';
+const passage=(l,e,o)=>l[7]&&e.source!=='met'?`<blockquote class="rpass">${esc(l[7])}</blockquote>${e.source==='ia'&&l[3]===3&&o?`<a class="rsmall" href="${esc(e.url)}?q=${encodeURIComponent('"'+o[0]+'"')}" target="_blank" rel="noopener">Find it in the book ↗</a>`:''}`:'';
 function summary(ls){const ex=ls.filter(l=>l[3]&&l[3]!==4).length,ty=[...new Set(ls.map(T))];return `${ty.map(t=>`<span class="rtag">${t}</span>`).join('')}${ex?`<span class="rev acc">${ex} exact</span>`:''}`}
 function render(){if(!D||!D.byObj)return;const R=rows(),N=25,pages=Math.max(1,Math.ceil(R.length/N));page=Math.min(page,pages-1);
  $('count').textContent=`${fmt(R.length)} ${view==='obj'?'objects':'records'} · page ${page+1} of ${pages}`;$('prev').disabled=page===0;$('next').disabled=page>=pages-1;
@@ -257,7 +285,7 @@ const card=(l,e,o,objside)=>{const img=objside?o[3]:e.image;return `<div class="
 function detail(id){sel=id;render();const d=$('detail');
  if(view==='obj'){const o=D.objects[id]||['','','',''],ls=order((D.byObj.get(id)||[]).filter(keep));
   const js=`https://www.jstor.org/action/doBasicSearch?Query=${encodeURIComponent(`"${o[1]}" "Metropolitan Museum"${o[0]?` "${o[0]}"`:''}`)}`;
-  d.innerHTML=`${o[3]?`<img class="rhero" src="${esc(o[3])}" alt="${esc(o[1])}" onerror="this.remove()">`:''}<p class="note mono">${esc(o[0])}</p><h3>${esc(o[1])}</h3><p class="note">${esc(o[2])}</p>
+  d.innerHTML=`${o[3]?`<img class="rhero" src="${esc(o[3])}" alt="${esc(o[1])}" onerror="this.remove()">`:''}<p class="note mono">${esc(o[0])}</p><h3>${esc(o[1])}</h3><p class="note">${esc(o[2])}</p>${tax(o[4])}
    <p class="rlinks"><a href="https://www.metmuseum.org/art/collection/search/${id}" target="_blank" rel="noopener">Open on metmuseum.org ↗</a><a href="${js}" target="_blank" rel="noopener">Search JSTOR for it ↗</a></p>
    ${Object.keys(TYPES).map(t=>{const g=ls.filter(l=>T(l)===t);if(!g.length)return'';return `<h4 class="rh4"><span class="rtag">${t}</span> <span class="note">${g.length}</span></h4>`+(t==='conceptual'?`<div class="rconcepts">${g.map(l=>{const e=D.external[l[1]];return `<a class="rconc" href="${esc(e.url)}" target="_blank" rel="noopener" title="${esc(e.collection)}">${esc(e.title)} <span class="note">${e.collection.split(' ')[0]==='Getty'?'AAT':'WD'}</span></a>`}).join('')}</div>`:g.map(l=>card(l,D.external[l[1]],o,false)).join(''))}).join('')}`}
  else{const e=D.external[id],ls=order((D.byExt.get(id)||[]).filter(keep));
@@ -274,6 +302,15 @@ $('min').oninput=()=>{$('minv').textContent=(+$('min').value).toFixed(2);page=0;
 $('acconly').onchange=()=>{page=0;render()};
 let tq=0;$('q').oninput=()=>{clearTimeout(tq);tq=setTimeout(()=>{page=0;render()},150)};
 $('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};
+async function loadEval(){let E;try{E=await (await fetch('data/related/evaluation.json',{cache:'no-cache'})).json()}catch(e){return}
+ const f=v=>v==null?'—':(+v).toFixed(2),out=[],A=E.automatic;
+ if(A&&A.by){const vs=A.variants,keys=Object.keys(A.by).sort((a,b)=>(a==='all')-(b==='all')||a.localeCompare(b));
+  const lab=k=>k==='all'?'All':k.startsWith('kind ')?'Exact by '+(A.kinds[k]||k):k.startsWith('source ')?(SRC[k.slice(7)]||{short:k}).short:k;
+  out.push(`<h3 class="rk">Ranking with the identifier hidden (${fmt(A.sample)} records)</h3><div class="rtable"><table><thead><tr><th>Records</th><th>n</th>${vs.map(v=>`<th>${esc(v)}<br><span class="note">R@1 · R@10 · MRR</span></th>`).join('')}</tr></thead><tbody>${keys.map(k=>{const r=A.by[k],n=(r[vs[0]]||{}).n;return `<tr${k==='all'?' class="tot"':''}><td>${esc(lab(k))}</td><td class="mono">${fmt(n||0)}</td>${vs.map(v=>{const x=r[v]||{};return `<td class="mono">${f(x['recall@1'])} · ${f(x['recall@10'])} · ${f(x.mrr)}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`);
+  out.push(A.calibration&&A.calibration.length?`<h3 class="rk">Calibration</h3><div class="rtable"><table><thead><tr><th>Confidence</th><th>Candidates</th><th>Right object</th><th>Precision</th></tr></thead><tbody>${A.calibration.map(c=>`<tr><td class="mono">${f(c.from)}–${f(c.to)}</td><td class="mono">${fmt(c.candidates)}</td><td class="mono">${fmt(c.correct)}</td><td class="mono">${f(c.precision)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Calibration: no scored candidates yet for records whose object is known.</p>')}
+ if(E.manual){out.push(`<h3 class="rk">Curator's judgements</h3><div class="rtable"><table><thead><tr><th>Group</th><th>Yes</th><th>No</th><th>Unsure</th><th>Precision</th></tr></thead><tbody>${Object.entries(E.manual).map(([k,r])=>`<tr${k==='all'?' class="tot"':''}><td>${esc(k)}</td><td class="mono">${r.yes}</td><td class="mono">${r.no}</td><td class="mono">${r.unsure}</td><td class="mono">${f(r.precision)}</td></tr>`).join('')}</tbody></table></div>`)}
+ if(E.review_sample)out.push(`<p class="rlinks"><a href="data/related/${esc(E.review_sample.file)}" download>Download the review sheet (${fmt(E.review_sample.rows)} candidates, CSV) ↓</a></p>`);
+ if(out.length)$('evalbody').innerHTML=out.join('')}
 load().catch(e=>{$('list').innerHTML=`<div class="rempty">Could not load: ${esc(e.message)}</div>`});
 </script>
 

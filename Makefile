@@ -4,7 +4,7 @@
 PYTHON ?= python
 DEPT ?= 13
 
-.PHONY: help setup serve harvest snapshot survey vectors site static test all
+.PHONY: help setup serve harvest snapshot survey vectors site static test all discover evaluate
 
 help:
 	@echo "make setup      install (pdm, or pip with requirements files)"
@@ -15,6 +15,8 @@ help:
 	@echo "make vectors    build and test the vector space (docs/data/vectors; downloads two models)"
 	@echo "make site       rebuild the front page (index.html) from analysis/out"
 	@echo "make static     rebuild docs/diagnostics.html from diagnostics/index.html"
+	@echo "make discover   cross-collection discovery: objects, harvest, images, match (needs ext/ Perseus checkouts)"
+	@echo "make evaluate   evaluate the matcher and write a review sheet (docs/data/related/evaluation.json)"
 	@echo "make test       run the tests"
 
 setup:
@@ -41,7 +43,13 @@ site:
 static:
 	$(PYTHON) diagnostics/build_static.py
 
+discover:
+	PYTHONPATH=src $(PYTHON) -m paa_met_discovery run --paa ext/paa --texts ext/canonical-greekLit ext/canonical-latinLit
+
+evaluate:
+	PYTHONPATH=src $(PYTHON) -m paa_met_discovery evaluate --sample 200
+
 test:
-	$(PYTHON) -m pytest -q diagnostics
+	$(PYTHON) -m pytest -q diagnostics tests
 
 all: survey vectors static
