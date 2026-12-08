@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import taxonomy, vocab
-from .config import (FACET_WEIGHTS, GENERIC, IMG_FIND, LIT_PER_OBJ, LIT_WEIGHTS, MAX_EXACT, MIN_CONF, MODEL, PER_OBJ,
+from .config import (FACET_WEIGHTS, GENERIC, IMG_FIND, LIT_PER_OBJ, LIT_SHORTLIST, LIT_WEIGHTS, MAX_EXACT, MIN_CONF, MODEL, PER_OBJ,
                      RETRIEVE_K, SAME_PHOTO, WEIGHTS, WORK)
 from .identifiers import IA_MET_ID, accession_hits, accession_index, snippet
 from .sources.common import read_ocr
@@ -65,6 +65,7 @@ class Context:
     lo: float = 0.5
     hi: float = 0.9
     img: dict = field(default_factory=dict)
+    enc: object = None             # the encoder, for passages embedded on demand
 
     def gid(self, oi: int) -> int:
         return self.gidx[self.objs[oi]["text"].lower()]
@@ -148,8 +149,13 @@ def build_context(objs: list[dict], recs: list[dict], enc=None) -> Context:
         uniq = sorted({v for v in vals if v})
         emb = dict(zip(uniq, enc(uniq))) if uniq else {}
         c.F[f] = np.stack([emb[v] if v else np.zeros(c.G.shape[1], np.float32) for v in vals])
-    c.R = enc([e["text"][:1000] for e in recs])
-    print(f"embedded {len(c.gtexts)} distinct object descriptions, their facets, and {len(recs)} records with {MODEL}", flush=True)
+    # Scaife passages (tens of thousands, long) are embedded later and only when they name an object's figures
+    c.enc = enc
+    need = [i for i, e in enumerate(recs) if e["source"] != "scaife"]
+    c.R = np.zeros((len(recs), c.G.shape[1]), np.float32)
+    if need:
+        c.R[need] = enc([recs[i]["text"][:1000] for i in need])
+    print(f"embedded {len(c.gtexts)} distinct object descriptions, their facets, and {len(need)} records with {MODEL}", flush=True)
     df = Counter(w for o in objs for w in words(o["text"]))
     c.rare = {w: math.log(len(objs) / n) for w, n in df.items() if n <= 60}
     c.owords = [words(o["text"]) & c.rare.keys() for o in objs]
@@ -316,18 +322,28 @@ def literary(c: Context) -> list:
         if e["source"] == "scaife":
             for n in e.get("names", []):
                 inv[n].append(ei)
-    scored, per_passage = [], Counter()
+    # first by the figures named: per object, the LIT_SHORTLIST passages that share the most (rarity-weighted) of
+    # its figures, preferring passages about fewer other figures; only these are embedded and scored for meaning
+    short = []
     for g, mem in enumerate(c.gmembers):
         o = c.objs[mem[0]]
         own = {norm(w) for w in re.findall(r"[A-Z][a-z]{2,}", o["title"] + " " + " ".join(o["tags"]))} & figs.keys()
-        cand = sorted({ei for n in own for ei in inv[n]})
+        cand = {ei for n in own for ei in inv[n]}
         if not cand:
             continue
-        sims = c.R[cand] @ c.G[g]
         tot = sum(idf[n] for n in own)
-        for k, ei in enumerate(cand):
-            shared = own & set(c.recs[ei]["names"])
-            scored.append((g, ei, sum(idf[n] for n in shared) / tot, float(sims[k]), sorted(shared)))
+        ranked = sorted(((sum(idf[n] for n in own & set(c.recs[ei]["names"])) / tot, -len(c.recs[ei]["names"]), ei) for ei in cand), reverse=True)
+        short.append((g, own, [(ns, ei) for ns, _, ei in ranked[:LIT_SHORTLIST]]))
+    todo = sorted({ei for _, _, lst in short for _, ei in lst})
+    if todo:
+        c.R[todo] = c.enc([c.recs[ei]["text"][:600] for ei in todo])
+    print(f"literary: {len(todo)} of {len({e for v in inv.values() for e in v})} passages shortlisted and embedded", flush=True)
+    scored, per_passage = [], Counter()
+    for g, own, lst in short:
+        cand = [ei for _, ei in lst]
+        sims = c.R[cand] @ c.G[g]
+        for k, (ns, ei) in enumerate(lst):
+            scored.append((g, ei, ns, float(sims[k]), sorted(own & set(c.recs[ei]["names"]))))
     if not scored:
         return []
     lo, hi = np.percentile([s[3] for s in scored], [50, 99])

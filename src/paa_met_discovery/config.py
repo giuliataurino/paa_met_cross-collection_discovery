@@ -28,6 +28,7 @@ RETRIEVE_K = 40         # objects kept per record by the first stage, before rer
 MIN_CONF = 0.40         # scored candidates below this are not kept
 GENERIC = 25            # a description shared by more objects cannot single one out
 PER_OBJ, LIT_PER_OBJ, MAX_EXACT = 12, 3, 80
+LIT_SHORTLIST = 40     # passages per object, chosen by the figures named, that are embedded and scored for meaning
 SAME_PHOTO, IMG_FIND = 8, 0.90
 
 EXACT = {1: "object ID", 2: "accession number in the metadata", 3: "accession number in the full text",
