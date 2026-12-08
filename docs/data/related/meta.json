@@ -17,8 +17,8 @@
  },
  "with_full_text": 0,
  "with_picture": 32,
- "links": 30231,
- "objects_with_candidates": 9379,
+ "links": 30259,
+ "objects_with_candidates": 9384,
  "objects_with_exact": 67,
  "exact": {
   "object ID": 0,
@@ -28,7 +28,7 @@
   "editorial citation": 4,
   "identifier through Wikidata": 6
  },
- "scored": 4165,
+ "scored": 4193,
  "by_type": {
   "factual": {
    "records": 7474,
@@ -46,8 +46,8 @@
    "exact": 0
   },
   "literary": {
-   "records": 1134,
-   "links": 3505,
+   "records": 1158,
+   "links": 3533,
    "exact": 0
   },
   "conceptual": {
@@ -64,11 +64,11 @@
  "counterfactual": {
   "exact_by_identifier": 62,
   "exact_also_found_without_identifier": 45,
-  "scored": 4165,
-  "scored_robust": 2711,
+  "scored": 4193,
+  "scored_robust": 2744,
   "scored_hinging_on": {
-   "meaning": 107,
-   "names": 871,
+   "meaning": 112,
+   "names": 861,
    "vocab": 30,
    "taxonomy": 480
   }

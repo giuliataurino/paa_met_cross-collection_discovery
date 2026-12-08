@@ -85,30 +85,37 @@
    {
     "from": 0.4,
     "to": 0.5,
-    "candidates": 116,
-    "correct": 0,
-    "precision": 0.0
+    "candidates": 713,
+    "correct": 9,
+    "precision": 0.013
    },
    {
     "from": 0.5,
     "to": 0.6,
-    "candidates": 46,
-    "correct": 0,
-    "precision": 0.0
+    "candidates": 140,
+    "correct": 11,
+    "precision": 0.079
    },
    {
     "from": 0.6,
     "to": 0.7,
-    "candidates": 17,
-    "correct": 0,
-    "precision": 0.0
+    "candidates": 34,
+    "correct": 17,
+    "precision": 0.5
    },
    {
     "from": 0.7,
     "to": 0.8,
-    "candidates": 5,
-    "correct": 0,
-    "precision": 0.0
+    "candidates": 10,
+    "correct": 5,
+    "precision": 0.5
+   },
+   {
+    "from": 0.8,
+    "to": 0.9,
+    "candidates": 2,
+    "correct": 2,
+    "precision": 1.0
    }
   ],
   "variants": [
