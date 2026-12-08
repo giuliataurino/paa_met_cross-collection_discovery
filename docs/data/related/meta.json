@@ -1,38 +1,100 @@
 {
- "built": "2026-12-06",
- "model": "sentence-transformers/all-MiniLM-L6-v2",
+ "built": "2026-12-08",
+ "model": "BAAI/bge-small-en-v1.5",
  "weights": {
-  "meta": 0.5,
-  "ocr": 0.2,
-  "image": 0.3
+  "meaning": 0.3,
+  "names": 0.1,
+  "vocab": 0.1,
+  "taxonomy": 0.1,
+  "text": 0.15,
+  "image": 0.25
  },
  "harvested": {
-  "cdm": 1319,
-  "ia": 14012,
-  "jstor": 5038
+  "paa": 66,
+  "scaife": 46247,
+  "met": 8053,
+  "editorial": 16
  },
- "with_full_text": 542,
- "with_picture": 13417,
- "external_with_candidates": {
-  "cdm": 358,
-  "ia": 12180,
-  "jstor": 604
- },
- "links": 25895,
- "objects_with_candidates": 12211,
+ "with_full_text": 0,
+ "with_picture": 32,
+ "links": 30030,
+ "objects_with_candidates": 9342,
+ "objects_with_exact": 67,
  "exact": {
-  "object ID": 9990,
-  "accession in metadata": 951,
-  "accession in full text": 561
+  "object ID": 0,
+  "accession number in the metadata": 62,
+  "accession number in the full text": 0,
+  "the Met's own link": 25994,
+  "editorial citation": 4,
+  "identifier through Wikidata": 6
  },
- "objects_with_exact": 10251,
- "scored": 14393,
- "with_image_evidence": 8605,
- "same_photograph": 8,
+ "scored": 3964,
+ "by_type": {
+  "factual": {
+   "records": 7470,
+   "links": 7471,
+   "exact": 7471
+  },
+  "editorial": {
+   "records": 11,
+   "links": 469,
+   "exact": 10
+  },
+  "art historical": {
+   "records": 0,
+   "links": 0,
+   "exact": 0
+  },
+  "literary": {
+   "records": 1134,
+   "links": 3505,
+   "exact": 0
+  },
+  "conceptual": {
+   "records": 644,
+   "links": 18585,
+   "exact": 18585
+  },
+  "academic": {
+   "records": 0,
+   "links": 0,
+   "exact": 0
+  }
+ },
+ "counterfactual": {
+  "exact_by_identifier": 62,
+  "exact_also_found_without_identifier": 1,
+  "scored": 3964,
+  "scored_robust": 2645,
+  "scored_hinging_on": {
+   "names": 854,
+   "taxonomy": 459,
+   "meaning": 6
+  }
+ },
+ "editorial": {
+  "citations": 4,
+  "bapd_via_wikidata": 6,
+  "cva_scope_candidates": 459,
+  "vases_with_taxonomy": 21333
+ },
+ "perseus_aa_records": 61,
+ "perseus_aa_fields": {
+  "collection_history": 52,
+  "condition_description": 47,
+  "sources_used": 56,
+  "other_bibliography": 38,
+  "subject_description": 44,
+  "findspot": 37,
+  "context": 25,
+  "sculptor": 5,
+  "inscription": 9,
+  "comparanda": 12,
+  "documentary_references": 1,
+  "beazley_number": 9,
+  "painter": 10
+ },
  "thresholds": {
-  "min_meaning": 0.52,
-  "min_confidence": 0.45,
-  "generic_over": 25,
-  "image_find": 0.9
+  "min_confidence": 0.4
  }
 }

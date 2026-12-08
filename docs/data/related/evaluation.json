@@ -1,0 +1,98 @@
+{
+ "automatic": {
+  "sample": 60,
+  "by": {
+   "kind 2": {
+    "meaning": {
+     "n": 60,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "mrr": 0.01
+    },
+    "+ names": {
+     "n": 60,
+     "recall@1": 0.117,
+     "recall@10": 0.467,
+     "mrr": 0.276
+    },
+    "+ vocabulary, taxonomy": {
+     "n": 60,
+     "recall@1": 0.2,
+     "recall@10": 0.517,
+     "mrr": 0.358
+    },
+    "all evidence": {
+     "n": 60,
+     "recall@1": 0.2,
+     "recall@10": 0.517,
+     "mrr": 0.358
+    }
+   },
+   "source paa": {
+    "meaning": {
+     "n": 60,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "mrr": 0.01
+    },
+    "+ names": {
+     "n": 60,
+     "recall@1": 0.117,
+     "recall@10": 0.467,
+     "mrr": 0.276
+    },
+    "+ vocabulary, taxonomy": {
+     "n": 60,
+     "recall@1": 0.2,
+     "recall@10": 0.517,
+     "mrr": 0.358
+    },
+    "all evidence": {
+     "n": 60,
+     "recall@1": 0.2,
+     "recall@10": 0.517,
+     "mrr": 0.358
+    }
+   },
+   "all": {
+    "meaning": {
+     "n": 60,
+     "recall@1": 0.0,
+     "recall@10": 0.0,
+     "mrr": 0.01
+    },
+    "+ names": {
+     "n": 60,
+     "recall@1": 0.117,
+     "recall@10": 0.467,
+     "mrr": 0.276
+    },
+    "+ vocabulary, taxonomy": {
+     "n": 60,
+     "recall@1": 0.2,
+     "recall@10": 0.517,
+     "mrr": 0.358
+    },
+    "all evidence": {
+     "n": 60,
+     "recall@1": 0.2,
+     "recall@10": 0.517,
+     "mrr": 0.358
+    }
+   }
+  },
+  "calibration": [],
+  "variants": [
+   "meaning",
+   "+ names",
+   "+ vocabulary, taxonomy",
+   "all evidence"
+  ],
+  "kinds": {
+   "kind 1": "object ID",
+   "kind 2": "accession in metadata",
+   "kind 3": "accession in full text"
+  }
+ },
+ "min_confidence": 0.4
+}
