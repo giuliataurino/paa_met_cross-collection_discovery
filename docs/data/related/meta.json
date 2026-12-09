@@ -17,8 +17,8 @@
  },
  "with_full_text": 0,
  "with_picture": 32,
- "links": 30246,
- "objects_with_candidates": 9381,
+ "links": 30259,
+ "objects_with_candidates": 9384,
  "objects_with_exact": 67,
  "exact": {
   "object ID": 0,
@@ -29,7 +29,7 @@
   "identifier through Wikidata": 6,
   "dealer's stock number next to the accession number": 0
  },
- "scored": 4180,
+ "scored": 4193,
  "by_type": {
   "factual": {
    "records": 7474,
@@ -57,8 +57,8 @@
    "exact": 0
   },
   "literary": {
-   "records": 1142,
-   "links": 3520,
+   "records": 1158,
+   "links": 3533,
    "exact": 0
   },
   "conceptual": {
@@ -75,11 +75,11 @@
  "counterfactual": {
   "exact_by_identifier": 62,
   "exact_also_found_without_identifier": 45,
-  "scored": 4180,
-  "scored_robust": 2723,
+  "scored": 4193,
+  "scored_robust": 2745,
   "scored_hinging_on": {
-   "meaning": 109,
-   "names": 872,
+   "meaning": 112,
+   "names": 860,
    "vocab": 30,
    "taxonomy": 480
   }
