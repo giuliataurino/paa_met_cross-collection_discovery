@@ -17,6 +17,9 @@ on:
       sample:
         description: "Write a review sheet of this many candidates for a curator (0 = none)"
         default: "200"
+      rematch:
+        description: "Match again on the last run's harvest and images (true/false): about 30 minutes instead of hours"
+        default: "false"
   workflow_run:  # after a harvest, when the Met images are in the snapshot
     workflows: ["Harvest Met records"]
     types: [completed]
@@ -56,11 +59,22 @@ jobs:
             git clone -q --depth 1 --filter=blob:none --sparse https://github.com/PerseusDL/$R ext/$R
             (cd ext/$R && git sparse-checkout set --no-cone '*eng*.xml' '__cts__.xml')
           done
+      - name: Restore the last harvest and image fingerprints (re-match only)
+        if: ${{ inputs.rematch == 'true' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            out/records
+            out/images.npz
+          key: discovery-work-${{ github.run_id }}
+          restore-keys: discovery-work-
       - name: 2a. Quick pass (Perseus, the Met's links, Beazley and CVA), published at once
+        if: ${{ inputs.rematch != 'true' }}
         run: |
           python -m paa_met_discovery harvest --only paa scaife --paa ext/paa --texts ext/canonical-greekLit ext/canonical-latinLit
           python -m paa_met_discovery match --evaluate
       - name: Publish the quick pass
+        if: ${{ inputs.rematch != 'true' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -76,15 +90,17 @@ jobs:
           key: discovery-ocr-${{ github.run_id }}
           restore-keys: discovery-ocr-
       - name: Restore the CONTENTdm manifest cache (Brummer cards)
+        if: ${{ inputs.rematch != 'true' }}
         uses: actions/cache/restore@v4
         with:
           path: out/cdmcache
           key: discovery-cdm-${{ github.run_id }}
           restore-keys: discovery-cdm-
       - name: 2b. Harvest the Brummer Gallery Records, CONTENTdm (exhibitions, publications, images), Internet Archive (with full text) and JSTOR (via Crossref)
+        if: ${{ inputs.rematch != 'true' }}
         run: python -m paa_met_discovery harvest --only brummer cdm ia jstor --limit "${{ inputs.limit || '0' }}"
       - name: Save the CONTENTdm manifest cache
-        if: always()
+        if: ${{ always() && inputs.rematch != 'true' }}
         uses: actions/cache/save@v4
         with:
           path: out/cdmcache
@@ -96,21 +112,31 @@ jobs:
           path: out/ocr
           key: discovery-ocr-${{ github.run_id }}
       - name: Restore the image fingerprint cache
+        if: ${{ inputs.rematch != 'true' }}
         uses: actions/cache/restore@v4
         with:
           path: out/imgcache
           key: discovery-images-${{ github.run_id }}
           restore-keys: discovery-images-
       - name: 3. Image fingerprints (first run is long; later runs fetch only new images)
+        if: ${{ inputs.rematch != 'true' }}
         continue-on-error: true
         timeout-minutes: 125
         run: python -m paa_met_discovery images
       - name: Save the image fingerprint cache
-        if: always()
+        if: ${{ always() && inputs.rematch != 'true' }}
         uses: actions/cache/save@v4
         with:
           path: out/imgcache
           key: discovery-images-${{ github.run_id }}
+      - name: Save the harvest and image fingerprints for re-matching
+        if: ${{ inputs.rematch != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            out/records
+            out/images.npz
+          key: discovery-work-${{ github.run_id }}
       - name: 4–5. Match (exact first, then scored), evaluate, publish
         run: |
           ARGS=""

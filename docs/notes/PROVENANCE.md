@@ -21,8 +21,21 @@ credit lines that name the Brummers or the card's buyer, and, for cards sold to 
 | size | 0.15 | the card's measurement (inches or cm) against the object's largest dimension: 1 within 5 %, 0 below 60 % |
 | meaning, vocabulary, names, taxonomy | 0.20, 0.05, 0.05, 0.05 | as for other records |
 
-Kept when confidence ≥ 0.45, at least two of custody, image, size and meaning are ≥ 0.5, **and** the picture or
-the description agrees (image, meaning, vocabulary or taxonomy ≥ 0.5): paperwork and size alone never decide.
+Kept when confidence ≥ 0.45, at least two of custody, image, size and meaning are ≥ 0.5, **and** what the object is
+agrees: the description (meaning, vocabulary or taxonomy ≥ 0.5), or a close picture (image ≥ 0.6) with a description
+that does not contradict (meaning ≥ 0.2). A card scan is mostly typed text, so the picture alone never decides, nor do
+paperwork and size. A buyer counts only when the surname is a surname in the credit line ("Frank" in "Gift of Mrs.
+Frank Knox" is not).
+
+## First full run (2026-12-09)
+1,591 classical cards of 14,105 (748 with the card's photograph, 1,063 with a buyer, 38 sold to the Met, 38 noting
+exhibitions); 50 card–object pairs for 30 cards, e.g. N2271 Etruscan bronze oinochoe, sold to the Met 1944 →
+44.11.4 (Rogers Fund, 1944); P9011 Hellenistic bronze goose, sold to Mrs. Walter C. Baker 1932 → 1972.118.92
+(Bequest of Walter C. Baker, 1971). Exhibition history: 95 links from 13 records, 74 exact (accession numbers in the
+catalogues *Greek Art of the Aegean Islands* and *Augustan Art*).
+
+To match again without harvesting: Actions → Related records → Run workflow → rematch = true (uses the last run's
+harvest and image fingerprints).
 Three candidates a card, three cards an object; near-ties are flagged as ambiguous. Each row carries its reasoning
 (column 11 of `related.json.gz`). Exact: a publication giving the stock number next to the accession number (kind 7),
 or a card giving the accession number.

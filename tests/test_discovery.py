@@ -53,3 +53,11 @@ def test_chain_of_custody():
     assert custody(unsold, {"acc_year": 1957, "credit": "Gift of Ernest Brummer, 1957"})[0] == 0.9
     other = {"extra": {"purchase date": "1930-01-04", "sold to": "Cleveland Museum of Art", "sale date": "1935"}}
     assert custody(other, {"acc_year": 1950, "credit": "Rogers Fund, 1950"})[0] == 0.1
+
+
+def test_buyer_surname_must_be_a_surname_in_the_credit_line():
+    from paa_met_discovery.provenance import credit_surnames, custody
+    assert credit_surnames("Gift of Mrs. Frank Knox, 1953") == {"knox"}
+    assert credit_surnames("Purchase, Walter C. Baker Gift, 1956") == {"baker"}
+    card = {"extra": {"purchase date": "1926", "sold to": "Miss Larely Frank", "sale date": "1926"}}
+    assert custody(card, {"acc_year": 1953, "credit": "Gift of Mrs. Frank Knox, 1953"})[0] is None

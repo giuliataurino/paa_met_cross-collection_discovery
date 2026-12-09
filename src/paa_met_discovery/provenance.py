@@ -13,8 +13,9 @@ on independent kinds of evidence and the reasoning is written out:
   meaning   the card's description in the department's vector space; with vocabulary (AAT), names and the Beazley
             taxonomy for vases
 Confidence is the weighted mean of the kinds present (config.PROV_WEIGHTS), and a candidate is kept only when at least
-two independent kinds (custody, image, size, meaning) support it and the picture or the description agrees
-(image, meaning, vocabulary or taxonomy at 0.5 or more), not only the paperwork and the size. Exact: a publication that gives a card's stock
+two independent kinds (custody, image, size, meaning) support it and what the object is agrees: the description
+(meaning, vocabulary or taxonomy at 0.5 or more), or a close picture (0.6) with a description that does not contradict
+(meaning 0.2). A description that contradicts (meaning below 0.15) rules the pair out. Exact: a publication that gives a card's stock
 number next to the object's accession number, or a card that gives the Met's accession number.
 """
 from __future__ import annotations
@@ -37,6 +38,17 @@ STOCK_NEAR = re.compile(r"Brummer\b[^.;]{0,120}?\b([NPX]\d{2,5}[a-z]{0,2})\b")
 
 def years(s: str) -> list[int]:
     return [int(y) for y in re.findall(r"\b(1[89]\d\d|20[0-2]\d)\b", s or "")]
+
+
+def credit_surnames(credit: str) -> set[str]:
+    """Surnames in a credit line: the last word of each name ("Gift of Mrs. Frank Knox, 1953" -> knox;
+    "Purchase, Walter C. Baker Gift, 1956" -> baker), not first names that happen to match a buyer's surname."""
+    out = set()
+    for m in re.finditer(r"([A-Z][A-Za-z'-]+)(?=\s*(?:,|;|$|\s+(?:Gift|Bequest|Fund|Collection|Foundation|and|in)\b))", credit or ""):
+        w = m.group(1).lower()
+        if w not in STOP and w not in {"gift", "bequest", "fund", "purchase", "rogers", "fletcher", "dodge", "anonymous"}:
+            out.add(w)
+    return out
 
 
 def surnames(buyer: str) -> set[str]:
@@ -72,7 +84,7 @@ def custody(card: dict, o: dict) -> tuple[float | None, str, bool]:
             return 0.9, f"never sold by the gallery; the Met's credit line: {credit}", True
         return 0.2, f"sold to {buyer}, yet the Met had it from the Brummers ({credit})", True
     names = surnames(buyer)
-    hit = [n for n in names if re.search(rf"\b{re.escape(n)}\b", credit, re.I)]
+    hit = sorted(names & credit_surnames(credit))
     if hit and (not ay or not sys_ or ay >= min(sys_)):
         return 0.85, f"sold to {buyer} in {', '.join(map(str, sys_)) or '?'}; the Met's credit line: {credit}", True
     if buyer and ay and sys_ and ay < min(sys_):
@@ -215,9 +227,13 @@ def run(c: Context) -> list:
                 p["size"] = sz
             strong = [k for k in ("custody", "image", "size", "meaning") if (p.get(k) or 0) >= 0.5]
             # what the object is must agree too: the picture or the description, not only the paperwork and the size
-            content = max(p.get("image") or 0, p.get("meaning") or 0, p.get("vocab") or 0, p.get("taxonomy") or 0)
+            # a card scan is mostly typed text, so the picture alone cannot say what the object is: the description
+            # must agree (meaning, vocabulary or taxonomy), or the picture must be close and the description not contradict
+            mean = p.get("meaning") or 0
+            content = (max(mean, p.get("vocab") or 0, p.get("taxonomy") or 0) >= 0.5
+                       or ((p.get("image") or 0) >= 0.6 and mean >= 0.2))
             conf = confidence(p, PROV_WEIGHTS)
-            if conf < PROV_MIN_CONF or len(strong) < 2 or content < 0.5:
+            if conf < PROV_MIN_CONF or len(strong) < 2 or not content or mean < 0.15:
                 continue
             why = [f"chain of custody: {ctext}"]
             if im is not None:
