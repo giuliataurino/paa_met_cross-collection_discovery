@@ -1,0 +1,21 @@
+# Diagnostics: what CONTENTdm (Brummer Gallery Records, exhibition sources) and the Met's object pages give to a
+# client outside the sandbox. Read the log; nothing is committed.
+name: Probe sources
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/probe.yml", "src/paa_met_discovery/probe.py"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: PYTHONPATH=src python -m paa_met_discovery.probe
