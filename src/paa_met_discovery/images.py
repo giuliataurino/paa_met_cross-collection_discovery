@@ -1,5 +1,5 @@
 """Stage 3: image fingerprints, for the objects' pictures and the records that have one (CONTENTdm photographs,
-Internet Archive image items, Perseus A&A). Two per image: a 64-bit perceptual hash (the same photograph, resized or
+Internet Archive image items, Perseus A&A, Brummer stock cards with crops of their photograph). Two per image: a 64-bit perceptual hash (the same photograph, resized or
 recompressed) and a CLIP ViT-B/32 embedding (images that look alike). Cached by URL, so later runs fetch only new
 images; a time budget keeps a run within the Action's limit."""
 from __future__ import annotations
@@ -29,6 +29,9 @@ def run(objs: list[dict], recs: list[dict], budget_h: float = 1.8) -> None:
         m = IA_MET_ID.fullmatch(e["id"]) if e["source"] == "ia" else None
         if e.get("image") and not (m and int(m.group(1)) in ids):  # the IA's copies of our own images add nothing
             ext[f"{e['source']}:{e['id']}"] = e["image"]
+            if e["source"] == "brummer":  # a stock card: its photograph sits at the top left, above the typed entry
+                ext[f"brummer:{e['id']}#tl"] = e["image"] + "#crop=0,0,0.55,0.65"
+                ext[f"brummer:{e['id']}#tl2"] = e["image"] + "#crop=0,0,0.42,0.5"
     print(f"images: {len(met)} objects, {len(ext)} records", flush=True)
     cache = {}
     if CACHE.exists():
@@ -40,13 +43,18 @@ def run(objs: list[dict], recs: list[dict], budget_h: float = 1.8) -> None:
     sess.headers["User-Agent"] = "paa_met_cross-collection_discovery"
 
     def fetch(u):
+        base, _, crop = u.partition("#crop=")
         for k in range(3):
             try:
-                r = sess.get(u, timeout=40)
+                r = sess.get(base, timeout=40)
                 if r.status_code in (403, 404):
                     return u, None
                 r.raise_for_status()
                 im = Image.open(io.BytesIO(r.content)).convert("RGB")
+                if crop:
+                    x0, y0, x1, y1 = (float(v) for v in crop.split(","))
+                    w, h = im.size
+                    im = im.crop((int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h)))
                 im.thumbnail((448, 448))
                 return u, im
             except Exception:

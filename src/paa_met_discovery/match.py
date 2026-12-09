@@ -321,6 +321,8 @@ def run(c: Context, met_pairs: list[tuple[int, int, int]]):
                 note = f"in the scope of Met fascicule {met}" + (f"; accessioned {y}, before it was published" if y else "")
                 rows.append([o["id"], ei, round(fit, 3), 0, {"taxonomy": round(fit, 3)}, None, [], "", ["taxonomy"], note])
     rows += literary(c)
+    from . import provenance
+    rows += provenance.run(c)
     return select(rows, recs)
 
 
@@ -394,4 +396,5 @@ def select(rows: list, recs: list) -> list:
         kept += sorted((r for r in scored if recs[r[1]]["source"] in SCORED), key=lambda r: -r[2])[:PER_OBJ]
         kept += sorted((r for r in scored if recs[r[1]]["source"] == "scaife"), key=lambda r: -r[2])[:LIT_PER_OBJ]
         kept += sorted((r for r in scored if recs[r[1]]["source"] == "editorial"), key=lambda r: -r[2])[:2]
+        kept += [r for r in scored if recs[r[1]]["source"] == "brummer"]   # already limited per card and per object
     return kept

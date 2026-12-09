@@ -1,7 +1,7 @@
 """Command line: python -m paa_met_discovery STAGE [options]
 
   objects    the department's objects with identifiers, facets, AAT concepts and vase taxonomy (out/objects.json)
-  harvest    records from the sources (out/records/<source>.jsonl); --only cdm ia jstor paa scaife
+  harvest    records from the sources (out/records/<source>.jsonl); --only cdm brummer ia jstor paa scaife
   images     image fingerprints (out/images.npz)
   match      exact matches, then scored candidates; publish docs/data/related/; --evaluate to also evaluate
   evaluate   evaluation only (reuses the last match); --sample N writes a review sheet, --judged FILE scores one
@@ -38,7 +38,7 @@ def load_objects() -> list[dict]:
 
 
 def harvest_stage(only, limit, paa_dir, texts):
-    from .sources import cdm, ia, jstor, perseus
+    from .sources import brummer, cdm, ia, jstor, perseus
     RECORDS.mkdir(parents=True, exist_ok=True)
 
     def save(name, recs):
@@ -46,7 +46,7 @@ def harvest_stage(only, limit, paa_dir, texts):
             for r in recs:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
         print(f"  {name}: {len(recs)} records", flush=True)
-    jobs = {"cdm": lambda: cdm.harvest(limit), "ia": lambda: ia.harvest(limit), "jstor": lambda: jstor.harvest(limit),
+    jobs = {"cdm": lambda: cdm.harvest(limit), "brummer": lambda: brummer.harvest(limit), "ia": lambda: ia.harvest(limit), "jstor": lambda: jstor.harvest(limit),
             "paa": lambda: perseus.paa(Path(paa_dir)) if paa_dir else None, "scaife": lambda: perseus.scaife([Path(t) for t in texts]) if texts else None}
     for name, job in jobs.items():
         if only and name not in only:

@@ -33,3 +33,23 @@ def test_taxonomy_agreement():
     obj = {"fabric": "Attic", "shape": "AMPHORA, NECK", "painter": "antimenes painter"}
     assert taxonomy.agreement(obj, taxonomy.from_text("Attic black-figure neck-amphora by the Antimenes Painter")) == 1.0
     assert taxonomy.agreement(obj, taxonomy.from_text("Corinthian aryballos")) == 0.0
+
+
+def test_brummer_card_size_and_exhibitions():
+    from paa_met_discovery.sources.brummer import EXHIBITED, size_cm
+    assert size_cm("Height 8 1/2 in.") == 21.6 and size_cm("H. 21 cm") == 21.0 and size_cm("no size") is None
+    assert [m.group(0) for m in EXHIBITED.finditer("From Costa-Rica; Exhibited Los Angeles Museum, Mar. 1940")] == ["Exhibited Los Angeles Museum, Mar. 1940"]
+
+
+def test_chain_of_custody():
+    from paa_met_discovery.provenance import custody
+    card = {"extra": {"purchase date": "1936-12-03", "sold to": "Walter C. Baker", "sale date": "1936-12-07; 1937-03-31"}}
+    assert custody(card, {"acc_year": 1972, "credit": "Bequest of Walter C. Baker, 1971"})[0] == 0.85
+    assert custody(card, {"acc_year": 1930, "credit": "Rogers Fund, 1930"})[2] is False          # at the Met before Brummer had it
+    met = {"extra": {"purchase date": "1930-01-04", "sold to": "Metropolitan Museum of Art", "sale date": "1947-05-02"}}
+    assert custody(met, {"acc_year": 1947, "credit": "Rogers Fund, 1947"})[0] == 1.0
+    assert custody(met, {"acc_year": 1948, "credit": "Gift of Mrs. Frank S. Williams, 1948"})[0] == 0.3
+    unsold = {"extra": {"purchase date": "1930-01-04"}}
+    assert custody(unsold, {"acc_year": 1957, "credit": "Gift of Ernest Brummer, 1957"})[0] == 0.9
+    other = {"extra": {"purchase date": "1930-01-04", "sold to": "Cleveland Museum of Art", "sale date": "1935"}}
+    assert custody(other, {"acc_year": 1950, "credit": "Rogers Fund, 1950"})[0] == 0.1

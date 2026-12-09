@@ -3,9 +3,12 @@ in the Met object ID: factual) and items it published or contributed (art histor
 academic), with the OCR full text of text items."""
 from __future__ import annotations
 
+import re
+
 import time
 import urllib.parse
 
+from .cdm import exhibition
 from .common import S, TERMS, clean, get, save_ocr, ocr_path
 
 IA_SCOPE = ('(collection:(metropolitanmuseumofart-gallery) OR creator:("Metropolitan Museum of Art") '
@@ -33,6 +36,10 @@ def harvest(limit: int = 0) -> list[dict]:
             recs[i]["kind"] = clean(it.get("mediatype"))
             c = recs[i]["collection"].lower()
             recs[i]["type"] = "factual" if c == "metropolitanmuseumofart-gallery" else ("academic" if "jstor" in c else "art historical")
+            if recs[i]["type"] == "art historical":  # exhibition catalogues and guides to special exhibitions
+                ex = exhibition(recs[i]["title"], desc, recs[i]["date"])
+                if ex and re.search(r"exhibit", recs[i]["title"] + " " + desc[:300], re.I):
+                    recs[i]["type"], recs[i]["extra"] = "exhibition history", ex
             if it.get("mediatype") == "image":
                 recs[i]["image"] = f"https://archive.org/services/img/{i}"
         print(f"  Internet Archive: {len(recs)} of {j.get('total')} items", flush=True)

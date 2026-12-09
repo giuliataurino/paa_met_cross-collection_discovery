@@ -16,7 +16,12 @@ A single pipeline, [`src/paa_met_discovery`](src/paa_met_discovery), leverages *
   both name and their closeness in meaning.
 - **Editorial references for the vases**: Beazley's taxonomy (fabric, technique, shape, painter, attribution) and
   lists (ABV, ARV², Paralipomena, Addenda², BAPD), and the Met's five *Corpus Vasorum Antiquorum* fascicules.
-- **Organised by information type**: factual, editorial, art historical, literary, conceptual, academic.
+- **Provenance**: the Brummer Gallery Records' stock cards matched to objects by multimodal reasoning (chain of
+  custody against credit line and accession year, the card's photograph, size, description), with the reasoning shown.
+- **Exhibition history**: exhibitions noted on the cards, and the Met's exhibition catalogues, gallery views and
+  press releases on CONTENTdm and the Internet Archive.
+- **Organised by information type**: factual, provenance, exhibition history, editorial, art historical, literary,
+  conceptual, academic.
 - **Evaluation**: the identifiers as a hidden gold standard (recall@1/@10, MRR, what each kind of evidence adds),
   calibration of the confidence, and a review sheet for a curator.
 - **[Beyond the API](docs/beyond.html)**: candidate metadata categories and counterfactual reasoning.
@@ -32,7 +37,7 @@ python -m paa_met_discovery match --evaluate --sample 200
 ```
 
 Pages: [related records](docs/related.html) · [beyond the API](docs/beyond.html). Notes: [pipeline](docs/notes/PIPELINE.md),
-[editorial references](docs/notes/EDITORIAL_REFERENCES.md), [evaluation](docs/notes/EVALUATION.md), [all](docs/notes/INDEX.md).
+[editorial references](docs/notes/EDITORIAL_REFERENCES.md), [provenance](docs/notes/PROVENANCE.md), [evaluation](docs/notes/EVALUATION.md), [all](docs/notes/INDEX.md).
 Context: [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md). It runs in the **Related records** Action
 ([`related.yml`](.github/workflows/related.yml)).
 

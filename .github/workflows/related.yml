@@ -1,5 +1,6 @@
 # The cross-collection discovery pipeline (src/paa_met_discovery): finds records related to department 13's objects in
-# Perseus (Art & Archaeology catalogue, Scaife texts), The Met on CONTENTdm, The Met on the Internet Archive, the Met's
+# Perseus (Art & Archaeology catalogue, Scaife texts), The Met on CONTENTdm (with the Brummer Gallery Records and
+# exhibition history), The Met on the Internet Archive, the Met's
 # journals on JSTOR (metadata via Crossref) and the Met's own links, with Beazley and CVA as editorial references;
 # exact matches by identifier first, then scored candidates; optional evaluation. Publishes docs/data/related/.
 # Runs monthly, by hand (Actions -> Related records -> Run workflow), after a harvest, and when the pipeline changes.
@@ -74,8 +75,20 @@ jobs:
           path: out/ocr
           key: discovery-ocr-${{ github.run_id }}
           restore-keys: discovery-ocr-
-      - name: 2b. Harvest CONTENTdm, Internet Archive (with full text) and JSTOR (via Crossref)
-        run: python -m paa_met_discovery harvest --only cdm ia jstor --limit "${{ inputs.limit || '0' }}"
+      - name: Restore the CONTENTdm manifest cache (Brummer cards)
+        uses: actions/cache/restore@v4
+        with:
+          path: out/cdmcache
+          key: discovery-cdm-${{ github.run_id }}
+          restore-keys: discovery-cdm-
+      - name: 2b. Harvest the Brummer Gallery Records, CONTENTdm (exhibitions, publications, images), Internet Archive (with full text) and JSTOR (via Crossref)
+        run: python -m paa_met_discovery harvest --only brummer cdm ia jstor --limit "${{ inputs.limit || '0' }}"
+      - name: Save the CONTENTdm manifest cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: out/cdmcache
+          key: discovery-cdm-${{ github.run_id }}
       - name: Save the full-text cache
         if: always()
         uses: actions/cache/save@v4

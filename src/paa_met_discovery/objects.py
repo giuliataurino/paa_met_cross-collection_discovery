@@ -53,6 +53,23 @@ def facets(r: dict) -> dict[str, str]:
             "maker": " ".join(x for x in (r.get("artistPrefix"), r.get("artistDisplayName")) if x)}
 
 
+def size_cm(r: dict) -> float | None:
+    """The object's largest measurement in cm (height, length, width or diameter), from the API's measurements."""
+    vals = []
+    for m in r.get("measurements") or []:
+        for k, v in ((m or {}).get("elementMeasurements") or {}).items():
+            if k in ("Height", "Length", "Width", "Diameter", "Depth") and isinstance(v, (int, float)) and v > 0:
+                vals.append(float(v))
+    return max(vals) if vals else None
+
+
+def accession_year(r: dict) -> int | None:
+    y = str(r.get("accessionYear") or "")
+    if re.fullmatch(r"\d{4}", y):
+        return int(y)
+    return taxonomy.accession_year(r.get("accessionNumber") or "")
+
+
 def load() -> list[dict]:
     snap = snapshot()
     rows = json.loads(OBJECTS_CSV.read_text(encoding="utf-8"))
@@ -67,5 +84,6 @@ def load() -> list[dict]:
                      "text": text, "facets": f, "tags": tags, "period": r.get("period") or "",
                      "vocab": sorted(vocab.of_object(r)), "tax": taxonomy.from_met(r),
                      "picture": r.get("primaryImageSmall") or "", "wikidata": r.get("objectWikidata_URL") or "",
+                     "credit": r.get("creditLine") or "", "acc_year": accession_year(r), "size": size_cm(r),
                      "in_snapshot": r["objectID"] in snap})
     return objs

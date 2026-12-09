@@ -42,6 +42,14 @@ editorial (Beazley, CVA) was added in phase 5.
   Notes: `docs/notes/EDITORIAL_REFERENCES.md`.
 - Evaluation: identifier-hidden ranking, calibration, review sheet. Notes: `docs/notes/EVALUATION.md`.
 
+## Phase 6 — Provenance and exhibition history (2026-12-09)
+- Brummer Gallery Records (CONTENTdm p16028coll9): classical stock cards with buyer/seller from IIIF manifests;
+  `provenance.py` matches them by chain of custody, card photograph, size and description, with written reasoning.
+- Exhibition history: notes on matched cards; CONTENTdm sets read set by set (no longer the whole repository);
+  exhibition records typed "exhibition history" on CONTENTdm and the Internet Archive.
+- Met object pages (provenance, exhibition history) return HTTP 429 to automated requests; not used.
+- Notes: `docs/notes/PROVENANCE.md`. Probe of the sources: `probe.py`, **Probe sources** Action.
+
 ## Files
 `src/paa_met_discovery/` (config, objects, vocab, taxonomy, identifiers, sources/, images, match, evaluate, publish,
 cli) → `docs/data/related/` → `docs/related.html`; run by the **Related records** Action

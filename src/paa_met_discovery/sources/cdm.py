@@ -1,8 +1,11 @@
 """The Met's Thomas J. Watson Library Digital Collections on CONTENTdm (libmma.contentdm.oclc.org).
 
-Its web services, site search and thumbnails sit behind a Cloudflare check; OAI-PMH is open, so records come
-through it (Dublin Core: titles, descriptions, subjects), with the collection names from ListSets. Photographs and
-archive records are factual; publications are art historical.
+Its web services and site search sit behind a Cloudflare check; OAI-PMH and IIIF are open, so records come through
+OAI (Dublin Core: titles, descriptions, subjects), set by set, from the collections that hold Greek and Roman material
+or the Met's exhibition history: publications (exhibition catalogues, Bulletins), Met images (gallery views of
+special exhibitions), press releases, archives. A record about an exhibition is typed "exhibition history"; other
+photographs and archive records are factual; publications are art historical. The Brummer Gallery Records have their
+own harvester (brummer.py).
 """
 from __future__ import annotations
 
@@ -20,6 +23,28 @@ BROWSER = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KH
            "Accept": "application/json, text/xml, text/plain, */*", "Accept-Language": "en-US,en;q=0.9"}
 
 
+# the collections read, in order; the rest (bindings, costume, Japanese books, dealers in paintings...) hold no
+# Greek and Roman material
+SETS = ["p16028coll14", "p15324coll10", "p16028coll12", "p16028coll10", "p15324coll6", "p16028coll4", "p15324coll13",
+        "p16028coll21"]
+EXHIBITION = re.compile(r"\b(exhibit(?:ed|ion|ions)?|on view|gallery views?|loan exhibition|installation)\b", re.I)
+EXDATES = re.compile(r"((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(?:,\s*\d{4})?\s*(?:-|–|to)\s*"
+                     r"(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+)?\d{1,2},\s*\d{4})", re.I)
+
+
+def exhibition(title: str, text: str, date: str) -> dict | None:
+    """Exhibition facts of a record about an exhibition: its title, dates and the gallery or venue when given."""
+    if not EXHIBITION.search(title + " " + text):
+        return None
+    name = re.split(r"\s*:\s*|\s*;\s*", title)[0][:160]
+    m = re.search(r"Exhibition title:\s*([^;.]+)", text)
+    if m:
+        name = m.group(1).strip()
+    d = EXDATES.search(title + " " + text)
+    g = re.search(r"\b(Gallery [A-Z]?\d+[A-Za-z]?|Gallery of Special Exhibitions|Great Hall)\b", title + " " + text)
+    return {"exhibition": name, "dates": d.group(1) if d else date, **({"gallery": g.group(1)} if g else {})}
+
+
 PICTURE = re.compile(r"photograph|image|picture|negative|lantern slide|glass plate|print|jpe?g|jp2|png|tiff?", re.I)
 
 
@@ -28,8 +53,11 @@ def cdm_rec(alias: str, ptr, title: str, text: str, date: str, coll: str, kind: 
     factual = re.search(r"photo|image|negative|slide|archiv|record|registrar|lantern|picture", (coll + " " + (title or "")).lower())
     r = {"source": "cdm", "id": f"{alias}/{ptr}", "title": title or "(untitled)", "text": text, "date": date,
          "url": f"{CDM}/digital/collection/{alias}/id/{ptr}", "collection": coll, "type": "factual" if factual else "art historical"}
+    ex = exhibition(title or "", text, date)
+    if ex:
+        r["type"], r["extra"] = "exhibition history", ex
     if PICTURE.search(kind or ""):
-        r["image"] = f"{CDM}/digital/api/singleitem/collection/{alias}/id/{ptr}/thumbnail"
+        r["image"] = f"{CDM}/iiif/2/{alias}:{ptr}/full/600,/0/default.jpg"
     return r
 
 
@@ -121,7 +149,10 @@ def harvest(limit: int = 0) -> list[dict]:
             if not tok:
                 break
         print(f"    OAI: {len(sets)} collections: " + "; ".join(f"{k} = {v}" for k, v in list(sets.items())[:30]), flush=True)
-        params, seen, t0 = {"verb": "ListRecords", "metadataPrefix": "oai_dc"}, 0, time.time()
+        seen, t0 = 0, time.time()
+        queue = [{"verb": "ListRecords", "metadataPrefix": "oai_dc", "set": st} for st in SETS if st in sets or not sets]
+        params = queue.pop(0) if queue else None
+        cur = params["set"] if params else ""
         while params:
             if time.time() - t0 > 100 * 60:
                 print("    OAI: time budget reached (100 min); the rest is read next run", flush=True)
@@ -136,11 +167,18 @@ def harvest(limit: int = 0) -> list[dict]:
                     continue
                 val = lambda k: "; ".join(clean(e.text) for e in md.iter("{%s}%s" % (ns["dc"], k)) if e.text)
                 title = val("title")
-                text = ". ".join(x for x in (title, val("description"), val("subject"), val("coverage"), val("creator"), val("relation"), val("source")) if x)
+                if not val("description") and not val("subject") and re.fullmatch(r"[\w .-]*(?:page \d+|_\d+|recto|verso)", title or "", re.I):
+                    continue  # a page or scan of a compound object; its parent record carries the description
+                text = ". ".join(x for x in (title, val("alternative"), val("description"), val("subject"), val("coverage"), val("creator"), val("relation"), val("source")) if x)
                 if pat.search(text):
                     recs.setdefault(f"{m.group(1)}/{m.group(2)}", cdm_rec(m.group(1), m.group(2), title, text[:3000], val("date"), sets.get(rec.findtext("o:header/o:setSpec", "", ns), rec.findtext("o:header/o:setSpec", "", ns)), val("type") + " " + val("format")))
             tok = root.findtext(".//o:resumptionToken", "", ns)
-            params = {"verb": "ListRecords", "resumptionToken": tok} if tok else None
+            if tok:
+                params = {"verb": "ListRecords", "resumptionToken": tok}
+            else:
+                print(f"    OAI: set {cur} ({sets.get(cur, '')}) done: {seen} records read, {len(recs)} kept", flush=True)
+                params = queue.pop(0) if queue else None
+                cur = params["set"] if params else ""
             if seen % 5000 < 200:
                 print(f"    OAI: {seen} records read, {len(recs)} kept, {time.time() - t0:.0f} s", flush=True)
             if limit and len(recs) >= limit:

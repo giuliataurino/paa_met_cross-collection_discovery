@@ -9,7 +9,7 @@ from collections import Counter
 from .config import EXACT, LIT_WEIGHTS, MIN_CONF, MODEL, PART_LABELS, PUBLISH, TYPES, WEIGHTS
 
 FIELDS = ["objectID", "record", "confidence (1 for exact)", "exact kind (0 = scored)", "evidence parts", "photo hash distance",
-          "shared names", "passage", "counterfactual", "editorial locator"]
+          "shared names", "passage", "counterfactual", "editorial locator or stock number", "reasoning (provenance)"]
 
 
 def write(objs: list[dict], recs: list[dict], rows: list) -> dict:
@@ -20,7 +20,7 @@ def write(objs: list[dict], recs: list[dict], rows: list) -> dict:
     out_ext = [{k: recs[e][k] for k in keep if recs[e].get(k)} | {"text": recs[e]["text"][:400], "ocr": bool(recs[e].get("ocr"))}
                | ({"extra": recs[e]["extra"]} if recs[e].get("extra") else {}) for e in used]
     linked = {r[0] for r in rows}
-    info = {o["id"]: [o["acc"], o["title"], o["text"][:300], o["picture"], o["tax"]] for o in objs if o["id"] in linked}
+    info = {o["id"]: [o["acc"], o["title"], o["text"][:300], o["picture"], o["tax"], o.get("credit", "")] for o in objs if o["id"] in linked}
     data = {"external": out_ext, "links": links, "objects": info, "fields": FIELDS, "exact_kinds": EXACT, "types": TYPES,
             "weights": WEIGHTS, "literary_weights": LIT_WEIGHTS, "parts": PART_LABELS}
     PUBLISH.mkdir(parents=True, exist_ok=True)
@@ -38,11 +38,20 @@ def write(objs: list[dict], recs: list[dict], rows: list) -> dict:
                                                    "exact": sum(1 for r in exact if T(r) == t)} for t in TYPES},
             "counterfactual": {"exact_by_identifier": sum(1 for r in exact if r[3] in (1, 2, 3)),
                                "exact_also_found_without_identifier": sum(1 for r in exact if r[8] == "found"),
-                               "scored": len(scored), "scored_robust": sum(1 for r in scored if not r[8]),
-                               "scored_hinging_on": dict(Counter(p for r in scored for p in r[8]))},
+                               "scored": len(scored), "scored_robust": sum(1 for r in scored if isinstance(r[8], list) and not r[8]),
+                               "scored_hinging_on": dict(Counter(p for r in scored if isinstance(r[8], list) for p in r[8]))},
             "editorial": {"citations": sum(1 for r in exact if r[3] == 5), "bapd_via_wikidata": sum(1 for r in exact if r[3] == 6),
                           "cva_scope_candidates": sum(1 for r in scored if recs[r[1]].get("work", "").startswith("CVA")),
                           "vases_with_taxonomy": sum(1 for o in objs if o["tax"])},
+            "provenance": {"brummer_cards": sum(1 for e in recs if e["source"] == "brummer" and e["type"] == "provenance"),
+                           "with_photograph": sum(1 for e in recs if e["source"] == "brummer" and e.get("image")),
+                           "with_buyer": sum(1 for e in recs if e["source"] == "brummer" and "sold to" in e.get("extra", {})),
+                           "sold_to_the_met": sum(1 for e in recs if e["source"] == "brummer" and "metropolitan" in e.get("extra", {}).get("sold to", "").lower()),
+                           "exact": sum(1 for r in exact if recs[r[1]]["source"] == "brummer"),
+                           "scored": sum(1 for r in scored if recs[r[1]]["source"] == "brummer" and recs[r[1]]["type"] == "provenance"),
+                           "cards_matched": len({r[1] for r in rows if recs[r[1]]["source"] == "brummer" and recs[r[1]]["type"] == "provenance"}),
+                           "exhibitions_from_cards": sum(1 for r in rows if recs[r[1]]["source"] == "brummer" and recs[r[1]]["type"] == "exhibition history")},
+            "exhibition_records": sum(1 for e in recs if e.get("type") == "exhibition history"),
             "perseus_aa_records": sum(1 for e in used if recs[e]["source"] == "paa"), "perseus_aa_fields": dict(extra),
             "thresholds": {"min_confidence": MIN_CONF}}
     (PUBLISH / "meta.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
