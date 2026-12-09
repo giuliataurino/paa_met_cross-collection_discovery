@@ -18,4 +18,11 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
-      - run: PYTHONPATH=src python -m paa_met_discovery.probe
+      - name: Brummer harvester on 40 classical cards
+        run: |
+          PYTHONPATH=src python -m paa_met_discovery harvest --only brummer --limit 40
+          python -c "
+          import json
+          for l in list(open('out/records/brummer.jsonl'))[:12]:
+              r = json.loads(l); print(r['title'][:90]); print('   ', r['image']); print('   ', json.dumps(r['extra'])[:400]); print('    size', r['size_cm'])
+          "
