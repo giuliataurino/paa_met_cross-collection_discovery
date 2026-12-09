@@ -32,6 +32,9 @@ CLASSICAL = re.compile(r"\b(greek|graeco|greco|roman|etruscan|italic|villanovan|
                        r"skyphos|aryballos|alabastron|kantharos|pyxis|strigil|fibula|intaglio)\b", re.I)
 NOT_CLASSICAL = re.compile(r"\b(gothic|romanesque|renaissance|byzantine|chinese|japanese|persian|islamic|egyptian|"
                            r"mexican|aztec|maya|peruvian|african|indian|french|spanish|italian 1[2-9]th)\b", re.I)
+CULTURE = re.compile(r"\b(greek|graeco|greco|roman|etruscan|italic|villanovan|cypriote?|cyprus|hellenistic|attic|"
+                     r"corinthian|boeotian|laconian|tanagra|myrina|mycenaean|minoan|cycladic|pompeii?an|campanian|"
+                     r"apulian|lucanian|faliscan)\b", re.I)
 CLASS_OK = re.compile(r"greek|roman|etrusc|classical|antique|ancient", re.I)
 EXHIBITED = re.compile(r"\b(?:exhibited|exhibition|lent to|loaned to|on loan)\b[^;]*", re.I)
 IN, CM = r"(\d+(?:\.\d+)?(?:\s+\d/\d+)?|\d/\d+)", None
@@ -90,7 +93,7 @@ def _manifest(ptr: str) -> dict:
 
 def harvest(limit: int = 0, budget_min: float = 45) -> list[dict]:
     t0 = time.time()
-    scans, cards = {}, []
+    scans, cards, rectos, pages = {}, [], set(), 0
     params = {"verb": "ListRecords", "metadataPrefix": "oai_dc", "set": ALIAS}
     while params:
         root = ET.fromstring(get(CDM + "/oai/oai.php", params, pause=0.2).content)
@@ -107,6 +110,11 @@ def harvest(limit: int = 0, budget_min: float = 45) -> list[dict]:
             if sm:
                 scans[(sm.group(1), sm.group(2))] = ptr
                 continue
+            if re.search(r"[_ ]recto$", title, re.I):   # scans named otherwise (P and X cards)
+                rectos.add(int(ptr))
+                continue
+            if re.search(r"[_ ]verso$", title, re.I):
+                continue
             cm = re.match(rf"({STOCK})\s*:\s*(.*)", title, re.S)
             if not cm:
                 continue
@@ -119,7 +127,8 @@ def harvest(limit: int = 0, budget_min: float = 45) -> list[dict]:
                           "associated": "; ".join(rel)})
         tok = root.findtext(".//o:resumptionToken", "", NS)
         params = {"verb": "ListRecords", "resumptionToken": tok} if tok else None
-        if len(cards) % 2000 < 70:
+        pages += 1
+        if pages % 25 == 0:
             print(f"    Brummer OAI: {len(cards)} cards, {len(scans)} scans, {time.time() - t0:.0f} s", flush=True)
         if time.time() - t0 > budget_min * 60 / 2:
             print("    Brummer OAI: half the time budget used; stopping the listing here", flush=True)
@@ -133,9 +142,12 @@ def harvest(limit: int = 0, budget_min: float = 45) -> list[dict]:
     recs = []
     for c, man in zip(keep, mans):
         cls = man.get("Brummer Classification", "")
-        if cls and not CLASS_OK.search(cls) and not CLASSICAL.search(c["what"]):
-            continue
+        if cls and not CLASS_OK.search(cls) and not CULTURE.search(c["what"]):
+            continue   # the gallery's own classification ("Sassanian", "Gothic ...") overrules an object word ("fibula")
         recto = scans.get((c["stock"], "recto"))
+        if recto is None:   # the card's scans come just before it: recto, verso, card
+            p = int(c["ptr"])
+            recto = next((str(q) for q in (p - 2, p - 1, p + 1) if q in rectos), None)
         text = f"{c['what']}. {c['desc']}".strip(". ")
         exhibited = [clean(m.group(0)) for m in EXHIBITED.finditer(c["desc"] + "; " + man.get("Notes", ""))]
         extra = {"stock number": c["stock"], "classification": cls, "purchased from": man.get("Purchased From", ""),

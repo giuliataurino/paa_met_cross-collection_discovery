@@ -24,7 +24,7 @@ on:
     - cron: "41 9 6 * *"
   push:
     branches: [main]
-    paths: [".github/workflows/related.yml", "src/paa_met_discovery/**"]
+    paths: [".github/workflows/related.yml", "src/paa_met_discovery/**", "!src/paa_met_discovery/probe.py"]
 permissions:
   contents: write
 concurrency:  # runs queue rather than cancel each other, so a long run is never thrown away
