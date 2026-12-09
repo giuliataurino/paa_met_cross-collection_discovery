@@ -1,109 +1,31 @@
 {
  "automatic": {
-  "sample": 472,
+  "sample": 60,
   "by": {
-   "kind 1": {
-    "meaning": {
-     "n": 400,
-     "recall@1": 0.42,
-     "recall@10": 0.71,
-     "mrr": 0.528
-    },
-    "+ names": {
-     "n": 400,
-     "recall@1": 0.443,
-     "recall@10": 0.735,
-     "mrr": 0.55
-    },
-    "+ vocabulary, taxonomy": {
-     "n": 400,
-     "recall@1": 0.395,
-     "recall@10": 0.7,
-     "mrr": 0.51
-    },
-    "all evidence": {
-     "n": 400,
-     "recall@1": 0.395,
-     "recall@10": 0.7,
-     "mrr": 0.51
-    }
-   },
-   "source ia": {
-    "meaning": {
-     "n": 411,
-     "recall@1": 0.426,
-     "recall@10": 0.71,
-     "mrr": 0.531
-    },
-    "+ names": {
-     "n": 411,
-     "recall@1": 0.45,
-     "recall@10": 0.735,
-     "mrr": 0.555
-    },
-    "+ vocabulary, taxonomy": {
-     "n": 411,
-     "recall@1": 0.401,
-     "recall@10": 0.698,
-     "mrr": 0.513
-    },
-    "all evidence": {
-     "n": 411,
-     "recall@1": 0.401,
-     "recall@10": 0.698,
-     "mrr": 0.513
-    }
-   },
-   "all": {
-    "meaning": {
-     "n": 472,
-     "recall@1": 0.419,
-     "recall@10": 0.701,
-     "mrr": 0.527
-    },
-    "+ names": {
-     "n": 472,
-     "recall@1": 0.447,
-     "recall@10": 0.733,
-     "mrr": 0.552
-    },
-    "+ vocabulary, taxonomy": {
-     "n": 472,
-     "recall@1": 0.407,
-     "recall@10": 0.697,
-     "mrr": 0.517
-    },
-    "all evidence": {
-     "n": 472,
-     "recall@1": 0.417,
-     "recall@10": 0.706,
-     "mrr": 0.526
-    }
-   },
    "kind 2": {
     "meaning": {
-     "n": 69,
-     "recall@1": 0.435,
-     "recall@10": 0.681,
-     "mrr": 0.542
+     "n": 60,
+     "recall@1": 0.383,
+     "recall@10": 0.65,
+     "mrr": 0.504
     },
     "+ names": {
-     "n": 69,
-     "recall@1": 0.493,
-     "recall@10": 0.754,
-     "mrr": 0.588
+     "n": 60,
+     "recall@1": 0.45,
+     "recall@10": 0.733,
+     "mrr": 0.554
     },
     "+ vocabulary, taxonomy": {
-     "n": 69,
-     "recall@1": 0.493,
-     "recall@10": 0.71,
-     "mrr": 0.586
+     "n": 60,
+     "recall@1": 0.467,
+     "recall@10": 0.733,
+     "mrr": 0.575
     },
     "all evidence": {
-     "n": 69,
-     "recall@1": 0.565,
-     "recall@10": 0.768,
-     "mrr": 0.643
+     "n": 60,
+     "recall@1": 0.467,
+     "recall@10": 0.733,
+     "mrr": 0.575
     }
    },
    "source paa": {
@@ -115,73 +37,47 @@
     },
     "+ names": {
      "n": 60,
-     "recall@1": 0.433,
+     "recall@1": 0.45,
      "recall@10": 0.733,
-     "mrr": 0.542
+     "mrr": 0.554
     },
     "+ vocabulary, taxonomy": {
+     "n": 60,
+     "recall@1": 0.467,
+     "recall@10": 0.733,
+     "mrr": 0.575
+    },
+    "all evidence": {
+     "n": 60,
+     "recall@1": 0.467,
+     "recall@10": 0.733,
+     "mrr": 0.575
+    }
+   },
+   "all": {
+    "meaning": {
+     "n": 60,
+     "recall@1": 0.383,
+     "recall@10": 0.65,
+     "mrr": 0.504
+    },
+    "+ names": {
      "n": 60,
      "recall@1": 0.45,
-     "recall@10": 0.7,
-     "mrr": 0.556
+     "recall@10": 0.733,
+     "mrr": 0.554
+    },
+    "+ vocabulary, taxonomy": {
+     "n": 60,
+     "recall@1": 0.467,
+     "recall@10": 0.733,
+     "mrr": 0.575
     },
     "all evidence": {
      "n": 60,
-     "recall@1": 0.533,
-     "recall@10": 0.767,
-     "mrr": 0.622
-    }
-   },
-   "source cdm": {
-    "meaning": {
-     "n": 1,
-     "recall@1": 0.0,
-     "recall@10": 0.0,
-     "mrr": 0.007
-    },
-    "+ names": {
-     "n": 1,
-     "recall@1": 0.0,
-     "recall@10": 0.0,
-     "mrr": 0.007
-    },
-    "+ vocabulary, taxonomy": {
-     "n": 1,
-     "recall@1": 0.0,
-     "recall@10": 0.0,
-     "mrr": 0.007
-    },
-    "all evidence": {
-     "n": 1,
-     "recall@1": 0.0,
-     "recall@10": 0.0,
-     "mrr": 0.007
-    }
-   },
-   "kind 3": {
-    "meaning": {
-     "n": 3,
-     "recall@1": 0.0,
-     "recall@10": 0.0,
-     "mrr": 0.004
-    },
-    "+ names": {
-     "n": 3,
-     "recall@1": 0.0,
-     "recall@10": 0.0,
-     "mrr": 0.004
-    },
-    "+ vocabulary, taxonomy": {
-     "n": 3,
-     "recall@1": 0.0,
-     "recall@10": 0.0,
-     "mrr": 0.004
-    },
-    "all evidence": {
-     "n": 3,
-     "recall@1": 0.0,
-     "recall@10": 0.0,
-     "mrr": 0.004
+     "recall@1": 0.467,
+     "recall@10": 0.733,
+     "mrr": 0.575
     }
    }
   },
@@ -189,44 +85,37 @@
    {
     "from": 0.4,
     "to": 0.5,
-    "candidates": 30300,
-    "correct": 53,
-    "precision": 0.002
+    "candidates": 713,
+    "correct": 9,
+    "precision": 0.013
    },
    {
     "from": 0.5,
     "to": 0.6,
-    "candidates": 19545,
-    "correct": 78,
-    "precision": 0.004
+    "candidates": 140,
+    "correct": 11,
+    "precision": 0.079
    },
    {
     "from": 0.6,
     "to": 0.7,
-    "candidates": 8596,
-    "correct": 98,
-    "precision": 0.011
+    "candidates": 34,
+    "correct": 17,
+    "precision": 0.5
    },
    {
     "from": 0.7,
     "to": 0.8,
-    "candidates": 2779,
-    "correct": 97,
-    "precision": 0.035
+    "candidates": 10,
+    "correct": 5,
+    "precision": 0.5
    },
    {
     "from": 0.8,
     "to": 0.9,
-    "candidates": 310,
-    "correct": 63,
-    "precision": 0.203
-   },
-   {
-    "from": 0.9,
-    "to": 1.0,
-    "candidates": 65,
-    "correct": 28,
-    "precision": 0.431
+    "candidates": 2,
+    "correct": 2,
+    "precision": 1.0
    }
   ],
   "variants": [

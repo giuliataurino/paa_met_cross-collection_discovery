@@ -1,5 +1,5 @@
 {
- "built": "2026-12-08",
+ "built": "2026-12-09",
  "model": "BAAI/bge-small-en-v1.5",
  "weights": {
   "meaning": 0.3,
@@ -10,43 +10,40 @@
   "image": 0.25
  },
  "harvested": {
-  "cdm": 1723,
-  "ia": 14012,
-  "jstor": 5038,
   "paa": 66,
-  "scaife": 46247,
+  "scaife": 46298,
   "met": 8053,
   "editorial": 16
  },
- "with_full_text": 541,
- "with_picture": 13449,
- "links": 51698,
- "objects_with_candidates": 13935,
- "objects_with_exact": 10257,
+ "with_full_text": 0,
+ "with_picture": 32,
+ "links": 30259,
+ "objects_with_candidates": 9384,
+ "objects_with_exact": 67,
  "exact": {
-  "object ID": 9990,
-  "accession number in the metadata": 1013,
-  "accession number in the full text": 561,
+  "object ID": 0,
+  "accession number in the metadata": 62,
+  "accession number in the full text": 0,
   "the Met's own link": 25994,
-  "editorial citation": 8,
+  "editorial citation": 4,
   "identifier through Wikidata": 6
  },
- "scored": 14126,
+ "scored": 4193,
  "by_type": {
   "factual": {
-   "records": 18997,
-   "links": 25561,
-   "exact": 17771
+   "records": 7474,
+   "links": 7672,
+   "exact": 7471
   },
   "editorial": {
-   "records": 12,
-   "links": 473,
-   "exact": 14
+   "records": 11,
+   "links": 469,
+   "exact": 10
   },
   "art historical": {
-   "records": 107,
-   "links": 1426,
-   "exact": 1192
+   "records": 0,
+   "links": 0,
+   "exact": 0
   },
   "literary": {
    "records": 1158,
@@ -59,27 +56,25 @@
    "exact": 18585
   },
   "academic": {
-   "records": 305,
-   "links": 2120,
-   "exact": 10
+   "records": 0,
+   "links": 0,
+   "exact": 0
   }
  },
  "counterfactual": {
-  "exact_by_identifier": 11564,
-  "exact_also_found_without_identifier": 9341,
-  "scored": 14126,
-  "scored_robust": 5278,
+  "exact_by_identifier": 62,
+  "exact_also_found_without_identifier": 45,
+  "scored": 4193,
+  "scored_robust": 2745,
   "scored_hinging_on": {
-   "taxonomy": 1172,
-   "names": 1501,
-   "meaning": 1640,
-   "image": 4011,
-   "vocab": 1862,
-   "text": 46
+   "meaning": 112,
+   "names": 860,
+   "vocab": 30,
+   "taxonomy": 480
   }
  },
  "editorial": {
-  "citations": 8,
+  "citations": 4,
   "bapd_via_wikidata": 6,
   "cva_scope_candidates": 459,
   "vases_with_taxonomy": 21333
