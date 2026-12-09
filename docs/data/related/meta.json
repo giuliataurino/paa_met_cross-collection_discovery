@@ -10,51 +10,55 @@
   "image": 0.25
  },
  "harvested": {
+  "brummer": 1591,
+  "cdm": 952,
+  "ia": 14012,
+  "jstor": 5038,
   "paa": 66,
   "scaife": 46298,
   "met": 8053,
   "editorial": 16
  },
- "with_full_text": 0,
- "with_picture": 32,
- "links": 30246,
- "objects_with_candidates": 9381,
- "objects_with_exact": 67,
+ "with_full_text": 542,
+ "with_picture": 14695,
+ "links": 49691,
+ "objects_with_candidates": 13707,
+ "objects_with_exact": 10257,
  "exact": {
-  "object ID": 0,
-  "accession number in the metadata": 62,
-  "accession number in the full text": 0,
+  "object ID": 9990,
+  "accession number in the metadata": 1013,
+  "accession number in the full text": 561,
   "the Met's own link": 25994,
-  "editorial citation": 4,
+  "editorial citation": 8,
   "identifier through Wikidata": 6,
   "dealer's stock number next to the accession number": 0
  },
- "scored": 4180,
+ "scored": 12119,
  "by_type": {
   "factual": {
-   "records": 7474,
-   "links": 7672,
-   "exact": 7471
+   "records": 18569,
+   "links": 23654,
+   "exact": 17771
   },
   "provenance": {
-   "records": 0,
-   "links": 0,
+   "records": 24,
+   "links": 38,
    "exact": 0
   },
   "exhibition history": {
-   "records": 0,
-   "links": 0,
-   "exact": 0
+   "records": 13,
+   "links": 95,
+   "exact": 74
   },
   "editorial": {
-   "records": 11,
-   "links": 469,
-   "exact": 10
+   "records": 12,
+   "links": 473,
+   "exact": 14
   },
   "art historical": {
-   "records": 0,
-   "links": 0,
-   "exact": 0
+   "records": 96,
+   "links": 1327,
+   "exact": 1118
   },
   "literary": {
    "records": 1142,
@@ -67,40 +71,43 @@
    "exact": 18585
   },
   "academic": {
-   "records": 0,
-   "links": 0,
-   "exact": 0
+   "records": 285,
+   "links": 1999,
+   "exact": 10
   }
  },
  "counterfactual": {
-  "exact_by_identifier": 62,
-  "exact_also_found_without_identifier": 45,
-  "scored": 4180,
-  "scored_robust": 2723,
+  "exact_by_identifier": 11564,
+  "exact_also_found_without_identifier": 9269,
+  "scored": 12119,
+  "scored_robust": 4635,
   "scored_hinging_on": {
-   "meaning": 109,
-   "names": 872,
-   "vocab": 30,
-   "taxonomy": 480
+   "taxonomy": 960,
+   "names": 1424,
+   "meaning": 1243,
+   "image": 4029,
+   "vocab": 975,
+   "text": 42,
+   "custody": 3
   }
  },
  "editorial": {
-  "citations": 4,
+  "citations": 8,
   "bapd_via_wikidata": 6,
   "cva_scope_candidates": 459,
   "vases_with_taxonomy": 21333
  },
  "provenance": {
-  "brummer_cards": 0,
-  "with_photograph": 0,
-  "with_buyer": 0,
-  "sold_to_the_met": 0,
+  "brummer_cards": 1591,
+  "with_photograph": 748,
+  "with_buyer": 1063,
+  "sold_to_the_met": 38,
   "exact": 0,
-  "scored": 0,
-  "cards_matched": 0,
+  "scored": 38,
+  "cards_matched": 24,
   "exhibitions_from_cards": 0
  },
- "exhibition_records": 0,
+ "exhibition_records": 169,
  "perseus_aa_records": 65,
  "perseus_aa_fields": {
   "collection_history": 55,
